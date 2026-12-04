@@ -3,7 +3,9 @@ import { sharePrice } from "@/lib/tax";
 import { gbp } from "@/lib/format";
 import { NATIONS, STAIR_BUYERS } from "./constants";
 import { Field } from "./Field";
+import { FIELD_HELP } from "./fieldHelp";
 import { formatPct } from "./formatters";
+import { InfoTip } from "./InfoTip";
 import { MoneyInput, PctInput } from "./NumericInputs";
 import { OwnershipBar } from "./OwnershipBar";
 import { Segmented } from "./Segmented";
@@ -95,6 +97,7 @@ export function StaircasingForm(props: StaircasingFormProps) {
 
       <Field
         label="Current market value"
+        info={FIELD_HELP.stairMarketValue}
         hint={`Premium for +${formatPct(stepPct) || 0}% is ${gbp(stepPremium)}.`}
       >
         <MoneyInput
@@ -104,7 +107,7 @@ export function StaircasingForm(props: StaircasingFormProps) {
         />
       </Field>
 
-      <Field label="Location">
+      <Field label="Location" info={FIELD_HELP.location}>
         <Segmented
           options={NATIONS.map((n) => ({ id: n.id, label: n.label }))}
           value={nation}
@@ -115,6 +118,7 @@ export function StaircasingForm(props: StaircasingFormProps) {
 
       <Field
         label="Buyer situation"
+        info={FIELD_HELP.stairBuyer}
         hint="First-time buyer relief does not apply to staircasing (HMRC)."
       >
         <Segmented
@@ -128,7 +132,7 @@ export function StaircasingForm(props: StaircasingFormProps) {
       <OwnershipBar current={currentShare} target={targetShare} />
 
       <div className="split-row">
-        <Field label="Current share">
+        <Field label="Current share" info={FIELD_HELP.currentShare}>
           <PctInput
             value={currentShare}
             onChange={(pct) => {
@@ -141,7 +145,7 @@ export function StaircasingForm(props: StaircasingFormProps) {
             ariaLabel="Current share percent"
           />
         </Field>
-        <Field label="Target share">
+        <Field label="Target share" info={FIELD_HELP.targetShare}>
           <PctInput
             value={targetShare}
             onChange={(pct) =>
@@ -154,6 +158,7 @@ export function StaircasingForm(props: StaircasingFormProps) {
 
       <Field
         label="Landlord / housing association"
+        info={FIELD_HELP.landlord}
         hint="Optional — useful on the summary you send to a conveyancer."
       >
         <input
@@ -172,9 +177,10 @@ export function StaircasingForm(props: StaircasingFormProps) {
           checked={priorElection}
           onChange={(e) => setPriorElection(e.target.checked)}
         />
-        <span>
+        <span className="check-row-text">
           I already made a market-value election on the original grant (usually
           £0 further stamp)
+          <InfoTip label="Market-value election" text={FIELD_HELP.priorElection} />
         </span>
       </label>
 
@@ -188,7 +194,10 @@ export function StaircasingForm(props: StaircasingFormProps) {
             )
           }
         />
-        <span>This step reaches 100% (final staircasing / freehold)</span>
+        <span className="check-row-text">
+          This step reaches 100% (final staircasing / freehold)
+          <InfoTip label="Final staircasing" text={FIELD_HELP.finalStair} />
+        </span>
       </label>
 
       <label className="check-row">
@@ -202,11 +211,15 @@ export function StaircasingForm(props: StaircasingFormProps) {
             }
           }}
         />
-        <span>Override total already paid for shares</span>
+        <span className="check-row-text">
+          Override total already paid for shares
+          <InfoTip label="Prior share premiums" text={FIELD_HELP.priorPaid} />
+        </span>
       </label>
       {priorPaidOverride ? (
         <Field
           label="Total share premiums paid so far"
+          info={FIELD_HELP.priorPaid}
           hint={`Used in the over-80% linked SDLT formula. Default estimate would be ${gbp(sharePrice(deferredPrice, currentShare))}.`}
         >
           <MoneyInput
@@ -224,8 +237,9 @@ export function StaircasingForm(props: StaircasingFormProps) {
             checked={nonUkResident}
             onChange={(e) => setNonUkResident(e.target.checked)}
           />
-          <span>
+          <span className="check-row-text">
             Non-UK resident for SDLT (+2% surcharge on the taxable amount)
+            <InfoTip label="Non-UK resident" text={FIELD_HELP.nonUkResident} />
           </span>
         </label>
       ) : null}
@@ -233,14 +247,14 @@ export function StaircasingForm(props: StaircasingFormProps) {
       <h2 className="panel-title nest">Staircasing fees</h2>
 
       <div className="split-row">
-        <Field label="Solicitor / conveyancing">
+        <Field label="Solicitor / conveyancing" info={FIELD_HELP.stairSolicitor}>
           <MoneyInput
             value={stairSolicitor}
             onChange={setStairSolicitor}
             ariaLabel="Staircasing solicitor quote"
           />
         </Field>
-        <Field label="Valuation">
+        <Field label="Valuation" info={FIELD_HELP.stairValuation}>
           <MoneyInput
             value={stairValuation}
             onChange={setStairValuation}
@@ -249,14 +263,14 @@ export function StaircasingForm(props: StaircasingFormProps) {
         </Field>
       </div>
       <div className="split-row">
-        <Field label="HA / landlord admin">
+        <Field label="HA / landlord admin" info={FIELD_HELP.stairHaAdmin}>
           <MoneyInput
             value={stairHaAdmin}
             onChange={setStairHaAdmin}
             ariaLabel="Housing association admin fee"
           />
         </Field>
-        <Field label="Mortgage fees">
+        <Field label="Mortgage fees" info={FIELD_HELP.mortgageFees}>
           <MoneyInput
             value={stairMortgage}
             onChange={setStairMortgage}
@@ -280,11 +294,15 @@ export function StaircasingForm(props: StaircasingFormProps) {
           checked={showProjection}
           onChange={(e) => setShowProjection(e.target.checked)}
         />
-        <span>Show cost-to-100% projection</span>
+        <span className="check-row-text">
+          Show cost-to-100% projection
+          <InfoTip label="Cost-to-100% projection" text={FIELD_HELP.projection} />
+        </span>
       </label>
       {showProjection ? (
         <Field
           label="Projection step size"
+          info={FIELD_HELP.projection}
           hint="Assumes today’s market value and the same fee stack on every future step."
         >
           <PctInput
