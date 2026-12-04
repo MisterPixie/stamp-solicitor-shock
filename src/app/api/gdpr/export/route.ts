@@ -9,18 +9,16 @@ export async function GET() {
   }
 
   try {
-    const payload = await exportBuyerData({
+    const archive = await exportBuyerData({
       userId: session.user.id,
       email: session.user.email,
     });
 
-    const body = JSON.stringify(payload, null, 2);
-    const stamp = payload.exportedAt.slice(0, 10);
-    return new NextResponse(body, {
+    return new NextResponse(new Uint8Array(archive.zipBuffer), {
       status: 200,
       headers: {
-        "Content-Type": "application/json; charset=utf-8",
-        "Content-Disposition": `attachment; filename="stamp-solicitor-shock-data-${stamp}.json"`,
+        "Content-Type": "application/zip",
+        "Content-Disposition": `attachment; filename="${archive.fileName}"`,
         "Cache-Control": "no-store",
       },
     });

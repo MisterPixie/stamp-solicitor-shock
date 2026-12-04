@@ -126,7 +126,7 @@ export const GDPR_DOC: LegalDocumentMeta = {
           [
             "Download my data — ",
             link("/account/data", "Account → Your data"),
-            " exports a JSON file of your profile fields, leads (contact fields decrypted for you only), and contact-request history.",
+            " downloads a ZIP of Excel spreadsheets (profile, quote leads, contact requests, deletion requests) with contact fields decrypted for you only.",
           ],
           [
             "Request delete my data — the same page lets you confirm an erasure request. We close your open leads, mark them for purge, email you a confirmation, and schedule deletion of marketplace contact data.",

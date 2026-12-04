@@ -60,12 +60,14 @@ export function DataRightsPanel({
           res.headers
             .get("Content-Disposition")
             ?.match(/filename="([^"]+)"/)?.[1] ||
-          "stamp-solicitor-shock-data.json";
+          "my-data.zip";
         document.body.appendChild(a);
         a.click();
         a.remove();
         URL.revokeObjectURL(url);
-        setMessage("Your JSON export downloaded. Contact fields were decrypted for you only.");
+        setMessage(
+          "Your Excel ZIP downloaded. Contact fields were decrypted for you only.",
+        );
       } catch {
         setError("Could not download your data.");
       }
@@ -115,8 +117,9 @@ export function DataRightsPanel({
         <div className="data-rights-copy">
           <h2>Download my data</h2>
           <p>
-            Get a JSON copy of your profile, quote leads (contact fields
-            decrypted for you on the server), and contact-request history.
+            Download a ZIP of Excel spreadsheets — profile, quote leads, contact
+            requests, and deletion requests — with contact fields decrypted for
+            you on the server.
           </p>
         </div>
         <button
@@ -125,7 +128,7 @@ export function DataRightsPanel({
           onClick={downloadData}
           disabled={pending}
         >
-          {pending ? "Working…" : "Download JSON"}
+          {pending ? "Working…" : "Download my data"}
         </button>
       </section>
 
