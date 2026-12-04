@@ -36,8 +36,8 @@ export function computeInfoTipPlacement(
 
   const maxWidth = Math.max(0, viewport.width - pad * 2);
   const width = Math.min(panel.width, maxWidth);
-  const maxHeight = Math.max(0, viewport.height - pad * 2);
-  const height = Math.min(panel.height, maxHeight);
+  const viewportMaxHeight = Math.max(0, viewport.height - pad * 2);
+  const height = Math.min(panel.height, viewportMaxHeight);
 
   const spaceBelow = viewport.height - trigger.bottom - gap - pad;
   const spaceAbove = trigger.top - gap - pad;
@@ -52,6 +52,10 @@ export function computeInfoTipPlacement(
   const minTop = pad;
   const maxTop = Math.max(pad, viewport.height - pad - height);
   top = Math.min(Math.max(top, minTop), maxTop);
+
+  // maxHeight is relative to the chosen top so the box can never extend
+  // past the bottom padding — even if content grows before a remeasure.
+  const maxHeight = Math.max(0, viewport.height - pad - top);
 
   let left = trigger.left + trigger.width / 2 - width / 2;
   const minLeft = pad;

@@ -49,51 +49,56 @@ export function InfoTip({ label, text }: InfoTipProps) {
 
     let raf = 0;
     let cancelled = false;
+    let lastKey = "";
+    let measuring = false;
 
     function update() {
       const trigger = btnRef.current;
       const panel = panelRef.current;
       if (!trigger || !panel) return;
 
-      const viewport = readViewportSize();
-      const offset = readViewportOffset();
-      const maxWidth = Math.max(0, viewport.width - INFO_TIP_PAD * 2);
-      const width = Math.min(INFO_TIP_PREFERRED_WIDTH, maxWidth);
+      measuring = true;
+      try {
+        const viewport = readViewportSize();
+        const offset = readViewportOffset();
+        const maxWidth = Math.max(0, viewport.width - INFO_TIP_PAD * 2);
+        const width = Math.min(INFO_TIP_PREFERRED_WIDTH, maxWidth);
 
-      // Width affects wrapping / scrollHeight. Do not touch maxHeight or
-      // overflow here — imperative leftovers survive when React bails out
-      // of an identical setState and were the PR #5 overflow regression.
-      panel.style.width = `${width}px`;
-      panel.style.maxWidth = `${maxWidth}px`;
+        // Width affects wrapping / scrollHeight. Do not touch maxHeight or
+        // overflow here — imperative leftovers survive when React bails out
+        // of an identical setState and were the PR #5 overflow regression.
+        panel.style.width = `${width}px`;
+        panel.style.maxWidth = `${maxWidth}px`;
 
-      const next = computeInfoTipPlacement(
-        trigger.getBoundingClientRect(),
-        { width, height: panel.scrollHeight },
-        viewport,
-      );
+        const next = computeInfoTipPlacement(
+          trigger.getBoundingClientRect(),
+          { width, height: panel.scrollHeight },
+          viewport,
+        );
 
-      // Defense: if a prior frame left the panel painted past an edge
-      // (font wrap / late content), nudge using the live box size.
-      const painted = panel.getBoundingClientRect();
-      const usedHeight = Math.min(
-        Math.max(painted.height, Math.min(panel.scrollHeight, next.maxHeight)),
-        next.maxHeight,
-      );
-      const usedWidth = Math.min(Math.max(painted.width, width), next.maxWidth);
-      const maxTop = offset.top + Math.max(INFO_TIP_PAD, viewport.height - INFO_TIP_PAD - usedHeight);
-      const maxLeft = offset.left + Math.max(INFO_TIP_PAD, viewport.width - INFO_TIP_PAD - usedWidth);
-      const top = Math.min(Math.max(next.top + offset.top, offset.top + INFO_TIP_PAD), maxTop);
-      const left = Math.min(Math.max(next.left + offset.left, offset.left + INFO_TIP_PAD), maxLeft);
+        const top = next.top + offset.top;
+        const left = next.left + offset.left;
+        // Recompute maxHeight from final top so top + maxHeight always
+        // stays within the visual viewport padding.
+        const maxHeight = Math.max(
+          0,
+          offset.top + viewport.height - INFO_TIP_PAD - top,
+        );
 
-      if (cancelled) return;
-      setPanelStyle({
-        top,
-        left,
-        width: next.width,
-        maxWidth: next.maxWidth,
-        maxHeight: next.maxHeight,
-        placement: next.placement,
-      });
+        const key = `${top}|${left}|${next.width}|${maxHeight}|${next.placement}`;
+        if (cancelled || key === lastKey) return;
+        lastKey = key;
+        setPanelStyle({
+          top,
+          left,
+          width: next.width,
+          maxWidth: next.maxWidth,
+          maxHeight,
+          placement: next.placement,
+        });
+      } finally {
+        measuring = false;
+      }
     }
 
     function schedule() {
@@ -113,9 +118,20 @@ export function InfoTip({ label, text }: InfoTipProps) {
     vv?.addEventListener("resize", schedule);
     vv?.addEventListener("scroll", schedule);
 
+    // Remeasure when panel body size changes (fonts / late text).
+    const ro =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(() => {
+            if (!measuring) schedule();
+          })
+        : null;
+    const body = panelRef.current?.querySelector(".info-tip-panel-body");
+    if (body) ro?.observe(body);
+
     return () => {
       cancelled = true;
       cancelAnimationFrame(raf);
+      ro?.disconnect();
       window.removeEventListener("resize", schedule);
       window.removeEventListener("scroll", schedule, true);
       vv?.removeEventListener("resize", schedule);
