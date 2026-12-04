@@ -8,6 +8,14 @@ export const DEFAULTS = {
   mortgageFees: 999,
   removals: 800,
   furniture: 2_000,
+  /** Staircasing — lighter conveyancing + common extras */
+  stairCurrentShare: 40,
+  stairTargetShare: 60,
+  stairSolicitor: 950,
+  stairValuation: 400,
+  stairHaAdmin: 250,
+  stairMortgageFees: 999,
+  stairStepSize: 10,
 } as const;
 
 export const COPY = {
@@ -27,6 +35,14 @@ export const COPY = {
     "Curtains, fridge, beds. Optional; many first-buys underestimate it.",
   dayOne:
     "Deposit + the stack above − anything rolled into the mortgage. This is the number that shocks people.",
+  stairCash:
+    "Premium for the extra share + tax + staircasing fees. Often funded by remortgage — this is still cash/equity you need lined up.",
+  stairValuation:
+    "Housing associations usually need a RICS valuation before you buy more shares.",
+  stairHaAdmin:
+    "Landlord / HA admin fee for the staircasing paperwork — check your lease.",
+  stairSolicitor:
+    "Staircasing conveyancing is often lighter than a full purchase, but still not free.",
   cta: "Want real quotes, not averages? Send this summary to a conveyancer or broker.",
   footer:
     "Estimates only, not tax or legal advice. Rates change; confirm with your solicitor.",

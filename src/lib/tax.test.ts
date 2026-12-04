@@ -1,5 +1,6 @@
 import {
   estimateLandTax,
+  estimateStaircasingTax,
   sdltFirstTime,
   sdltFirstTimeShared,
   sharePrice,
@@ -131,5 +132,58 @@ assert(
   nonRes.amount === resident.amount + Math.round(295_000 * 0.02),
   "Non-UK resident should add +2% of consideration",
 );
+
+// Staircasing: under 80% stages path → £0 England
+assert(
+  estimateStaircasingTax({
+    marketValue: 350_000,
+    currentSharePct: 40,
+    targetSharePct: 60,
+    nation: "england_ni",
+    buyerType: "next_home",
+    priorMarketValueElection: false,
+  }).amount === 0,
+  "England staircasing under 80% should be £0",
+);
+
+// Staircasing: market value election → £0
+assert(
+  estimateStaircasingTax({
+    marketValue: 350_000,
+    currentSharePct: 50,
+    targetSharePct: 100,
+    nation: "england_ni",
+    buyerType: "next_home",
+    priorMarketValueElection: true,
+  }).amount === 0,
+  "Staircasing after MV election should be £0",
+);
+
+// Staircasing over 80%: linked formula
+{
+  const mv = 400_000;
+  const current = 50;
+  const target = 100;
+  const prior = sharePrice(mv, current); // 200k
+  const step = sharePrice(mv, target - current); // 200k
+  const total = prior + step; // 400k
+  const taxOnTotal = taxOnBands(total, [
+    { upTo: 125_000, rate: 0 },
+    { upTo: 250_000, rate: 0.02 },
+    { upTo: 925_000, rate: 0.05 },
+    { upTo: 1_500_000, rate: 0.1 },
+    { upTo: null, rate: 0.12 },
+  ]);
+  const expected = Math.round(taxOnTotal * (step / total));
+  const got = estimateStaircasingTax({
+    marketValue: mv,
+    currentSharePct: current,
+    targetSharePct: target,
+    nation: "england_ni",
+    buyerType: "next_home",
+    priorMarketValueElection: false,
+  }).amount;
+  assert(got === expected, `England staircasing 50→100 should be £${expected}, got £${got}`);
+}
 
 console.log("All tax sanity checks passed.");

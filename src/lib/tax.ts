@@ -15,6 +15,7 @@
  * - Scotland/Wales shared ownership: same stages vs full-MV pattern as England (estimate).
  * - Non-UK resident: England/NI +2% surcharge on the taxable consideration (not Scotland/Wales).
  * - Company / trust / 6+ dwellings / linked purchases not modelled.
+ * - Staircasing: see estimateStaircasingTax assumptions below.
  */
 
 export type Nation = "england_ni" | "scotland" | "wales";
@@ -300,4 +301,218 @@ export function estimateLandTax(
 
 function gbpNote(n: number): string {
   return `£${Math.round(n).toLocaleString("en-GB")}`;
+}
+
+/** Rates for staircasing — FTB relief does not apply to staircasing (HMRC). */
+function staircasingBuyerRates(
+  consideration: number,
+  nation: Nation,
+  buyerType: BuyerType,
+): number {
+  const rateBuyer: BuyerType =
+    buyerType === "additional" ? "additional" : "next_home";
+  if (nation === "england_ni") {
+    return rateBuyer === "additional"
+      ? taxOnBands(consideration, SDLT_ADDITIONAL)
+      : taxOnBands(consideration, SDLT_STANDARD);
+  }
+  if (nation === "scotland") {
+    return scotlandBase(consideration, rateBuyer).amount;
+  }
+  return walesBase(consideration, rateBuyer).amount;
+}
+
+export type StaircasingInput = {
+  marketValue: number;
+  currentSharePct: number;
+  targetSharePct: number;
+  nation: Nation;
+  /** Additional vs main residence — FTB does not apply to staircasing. */
+  buyerType: BuyerType;
+  /** True if a market-value election was made on the original grant. */
+  priorMarketValueElection: boolean;
+  /**
+   * Total already paid in share premiums. If omitted, estimated as
+   * marketValue × currentSharePct / 100 (assumes MV unchanged since purchase).
+   */
+  priorConsiderationPaid?: number;
+  nonUkResident?: boolean;
+};
+
+export type StaircasingTaxResult = TaxResult & {
+  stepPct: number;
+  stepPremium: number;
+  priorPaid: number;
+  totalPaidToDate: number;
+  crossesEighty: boolean;
+};
+
+/**
+ * Staircasing land-tax estimate.
+ *
+ * England & NI (stages path, GOV.UK):
+ * - No further SDLT until ownership goes over 80%.
+ * - Over 80%: SDLT on total paid to date × (this premium ÷ total paid).
+ * - Market-value election on grant → £0 further SDLT.
+ * - FTB relief does not apply to staircasing transactions.
+ *
+ * Scotland / Wales: MVP estimates tax on this step’s premium only (confirm with solicitor).
+ * Rent NPV and historic purchase tax are out of scope.
+ */
+export function estimateStaircasingTax(
+  input: StaircasingInput,
+): StaircasingTaxResult {
+  const {
+    marketValue,
+    currentSharePct,
+    targetSharePct,
+    nation,
+    buyerType,
+    priorMarketValueElection,
+    nonUkResident = false,
+  } = input;
+
+  const stepPct = Math.max(0, targetSharePct - currentSharePct);
+  const stepPremium = sharePrice(marketValue, stepPct);
+  const priorPaid =
+    input.priorConsiderationPaid != null &&
+    Number.isFinite(input.priorConsiderationPaid)
+      ? Math.max(0, Math.round(input.priorConsiderationPaid))
+      : sharePrice(marketValue, currentSharePct);
+  const totalPaidToDate = priorPaid + stepPremium;
+  const crossesEighty = currentSharePct <= 80 && targetSharePct > 80;
+
+  const empty = (
+    amount: number,
+    regime: string,
+    note: string,
+  ): StaircasingTaxResult => ({
+    amount,
+    regime,
+    note,
+    taxableConsideration: stepPremium,
+    stepPct,
+    stepPremium,
+    priorPaid,
+    totalPaidToDate,
+    crossesEighty,
+  });
+
+  if (stepPct <= 0 || stepPremium <= 0) {
+    return empty(0, `${landTaxLabel(nation)} · staircasing`, "No additional share selected.");
+  }
+
+  if (priorMarketValueElection) {
+    return empty(
+      0,
+      `${landTaxLabel(nation)} · staircasing (market value election settled)`,
+      "You already paid (or elected) on full market value at grant — further staircasing usually attracts no more tax. A return may still be needed at 100%.",
+    );
+  }
+
+  if (nation === "england_ni") {
+    if (targetSharePct <= 80) {
+      return empty(
+        0,
+        "SDLT · staircasing (under 80% ownership)",
+        "Paying in stages: no further SDLT until your share goes over 80%. Rent NPV not modelled.",
+      );
+    }
+
+    const taxOnTotal = staircasingBuyerRates(
+      totalPaidToDate,
+      nation,
+      buyerType,
+    );
+    let amount =
+      totalPaidToDate > 0
+        ? Math.round(taxOnTotal * (stepPremium / totalPaidToDate))
+        : 0;
+    let regime = "SDLT · staircasing (over 80% linked formula)";
+    let note = crossesEighty
+      ? `This step takes you over 80%. Tax ≈ SDLT on total paid (${gbpNote(totalPaidToDate)}) × this premium ÷ total. FTB relief does not apply to staircasing.`
+      : `Already over 80%. Tax ≈ SDLT on total paid (${gbpNote(totalPaidToDate)}) × this premium ÷ total. FTB relief does not apply to staircasing.`;
+
+    if (nonUkResident) {
+      const surcharge = Math.round(stepPremium * NON_RESIDENT_SURCHARGE);
+      amount += surcharge;
+      regime = `${regime} + non-UK resident +2%`;
+      note = `${note} Non-resident +2% applied to this step’s premium.`;
+    }
+
+    return empty(amount, regime, note);
+  }
+
+  // Scotland / Wales estimate: tax the step premium only
+  let amount = staircasingBuyerRates(stepPremium, nation, buyerType);
+  let regime = `${landTaxLabel(nation)} · staircasing (premium estimate)`;
+  let note =
+    "Scotland/Wales staircasing estimated on this step’s premium only — confirm linked-transaction rules with your solicitor. Historic tax and rent NPV out of scope.";
+
+  if (nonUkResident) {
+    note = `${note} Non-UK resident surcharge is England & NI only — not applied.`;
+  }
+
+  return empty(amount, regime, note);
+}
+
+export type StairProjectionStep = {
+  fromPct: number;
+  toPct: number;
+  premium: number;
+  tax: number;
+  fees: number;
+  cash: number;
+};
+
+/**
+ * Rough path from afterThisShare% to 100% in equal stepSizePct bites.
+ * Fees per future step are assumed constant (editable in UI).
+ */
+export function projectStaircasingToFull(
+  afterThisSharePct: number,
+  marketValue: number,
+  nation: Nation,
+  buyerType: BuyerType,
+  priorMarketValueElection: boolean,
+  priorPaidAfterThisStep: number,
+  stepSizePct: number,
+  feesPerStep: number,
+  nonUkResident = false,
+): { steps: StairProjectionStep[]; totalCash: number } {
+  const size = Math.max(1, Math.min(50, stepSizePct));
+  const steps: StairProjectionStep[] = [];
+  let from = Math.min(100, Math.max(0, afterThisSharePct));
+  let paid = Math.max(0, priorPaidAfterThisStep);
+
+  while (from < 100 - 1e-9) {
+    const to = Math.min(100, Math.round((from + size) * 10) / 10);
+    const tax = estimateStaircasingTax({
+      marketValue,
+      currentSharePct: from,
+      targetSharePct: to,
+      nation,
+      buyerType,
+      priorMarketValueElection,
+      priorConsiderationPaid: paid,
+      nonUkResident,
+    });
+    const premium = tax.stepPremium;
+    const cash = premium + tax.amount + feesPerStep;
+    steps.push({
+      fromPct: from,
+      toPct: to,
+      premium,
+      tax: tax.amount,
+      fees: feesPerStep,
+      cash,
+    });
+    paid += premium;
+    from = to;
+  }
+
+  return {
+    steps,
+    totalCash: steps.reduce((s, x) => s + x.cash, 0),
+  };
 }
