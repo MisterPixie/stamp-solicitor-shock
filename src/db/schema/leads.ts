@@ -1,39 +1,56 @@
-import { integer, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import {
+  index,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
 import { users } from "./auth";
 import { firms } from "./firms";
 
-export const leads = pgTable("lead", {
-  id: text("id")
-    .primaryKey()
-    .$defaultFn(() => crypto.randomUUID()),
-  /** Buyer user (matched by email on submit / first magic-link) */
-  buyerUserId: text("buyerUserId").references(() => users.id, {
-    onDelete: "set null",
-  }),
-  /** Private — never expose to partners until approved */
-  buyerName: text("buyerName").notNull(),
-  buyerEmail: text("buyerEmail").notNull(),
-  buyerPhone: text("buyerPhone"),
-  postcode: text("postcode").notNull(),
-  /** Outward code only for partner browse (e.g. SW1) */
-  postcodeArea: text("postcodeArea").notNull(),
-  interest: text("interest")
-    .$type<"conveyancer" | "broker" | "both">()
-    .notNull()
-    .default("both"),
-  nation: text("nation"),
-  purchaseType: text("purchaseType"),
-  priceBand: text("priceBand"),
-  pricePence: integer("pricePence"),
-  dayOnePence: integer("dayOnePence"),
-  summary: text("summary"),
-  shareUrl: text("shareUrl"),
-  status: text("status")
-    .$type<"open" | "closed">()
-    .notNull()
-    .default("open"),
-  createdAt: timestamp("createdAt", { mode: "date" }).notNull().defaultNow(),
-});
+export const leads = pgTable(
+  "lead",
+  {
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    /** Buyer user (matched by email on submit / first magic-link) */
+    buyerUserId: text("buyerUserId").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    /**
+     * Private contact — AES-256-GCM ciphertext (v1:…) at rest.
+     * Never expose plaintext to partners until the buyer approves.
+     */
+    buyerName: text("buyerName").notNull(),
+    buyerEmail: text("buyerEmail").notNull(),
+    /** HMAC blind index of normalized email for ownership lookups (not reversible). */
+    buyerEmailHash: text("buyerEmailHash"),
+    buyerPhone: text("buyerPhone"),
+    /** Full postcode — encrypted at rest; partners only see postcodeArea until approved. */
+    postcode: text("postcode").notNull(),
+    /** Outward code only for partner browse (e.g. SW1) */
+    postcodeArea: text("postcodeArea").notNull(),
+    interest: text("interest")
+      .$type<"conveyancer" | "broker" | "both">()
+      .notNull()
+      .default("both"),
+    nation: text("nation"),
+    purchaseType: text("purchaseType"),
+    priceBand: text("priceBand"),
+    pricePence: integer("pricePence"),
+    dayOnePence: integer("dayOnePence"),
+    summary: text("summary"),
+    shareUrl: text("shareUrl"),
+    status: text("status")
+      .$type<"open" | "closed">()
+      .notNull()
+      .default("open"),
+    createdAt: timestamp("createdAt", { mode: "date" }).notNull().defaultNow(),
+  },
+  (t) => [index("lead_buyer_email_hash_idx").on(t.buyerEmailHash)],
+);
 
 export const contactRequests = pgTable(
   "contact_request",

@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { getDb, leads, users } from "@/db";
 import type { LeadPayload } from "@/lib/leads/types";
+import { encryptLeadContact, isPiiEncryptionConfigured } from "@/lib/crypto";
 import { postcodeArea, priceBandFromPence } from "./anonymise";
 import { sendBuyerLeadConfirmation } from "@/lib/email/notify";
 
@@ -33,16 +34,29 @@ export function enrichFromSummary(summary?: string): {
 }
 
 /**
- * Persist anonymised marketplace lead. Contact stays private until buyer approval.
- * Replaces the old open email-forward path as the primary store.
+ * Persist anonymised marketplace lead. Contact is encrypted at rest and stays
+ * private until buyer approval. Replaces the old open email-forward path.
  */
 export async function createMarketplaceLead(input: CreateLeadInput) {
+  if (!isPiiEncryptionConfigured()) {
+    throw new Error(
+      "PII_ENCRYPTION_KEY is required to store lead contact details. Generate with: openssl rand -base64 32",
+    );
+  }
+
   const db = getDb();
   const email = input.email.trim().toLowerCase();
   const area = postcodeArea(input.postcode);
   const enriched = enrichFromSummary(input.summary);
   const pricePence = input.pricePence ?? enriched.pricePence;
   const dayOnePence = input.dayOnePence ?? enriched.dayOnePence;
+
+  const sealed = encryptLeadContact({
+    name: input.name,
+    email,
+    phone: input.phone || null,
+    postcode: input.postcode,
+  });
 
   const existing = await db
     .select()
@@ -67,10 +81,11 @@ export async function createMarketplaceLead(input: CreateLeadInput) {
     .insert(leads)
     .values({
       buyerUserId,
-      buyerName: input.name,
-      buyerEmail: email,
-      buyerPhone: input.phone || null,
-      postcode: input.postcode,
+      buyerName: sealed.buyerName,
+      buyerEmail: sealed.buyerEmail,
+      buyerEmailHash: sealed.buyerEmailHash,
+      buyerPhone: sealed.buyerPhone,
+      postcode: sealed.postcode,
       postcodeArea: area,
       interest: input.interest,
       nation: input.nation ?? null,

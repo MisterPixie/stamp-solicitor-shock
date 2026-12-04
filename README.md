@@ -11,6 +11,7 @@ Built with **Next.js (App Router)** · Deployed on **Vercel** · Design patterns
 - `src/lib/scenario/` — share/compare: encode-decode URL payloads, scenario totals, A/B variants
 - `src/lib/leads/` — lead validation + UTM attribution (API: `/api/leads` → marketplace)
 - `src/lib/marketplace/` — anonymised leads, contact requests, approve/decline
+- `src/lib/crypto/` — AES-256-GCM lead PII encryption + email blind index (server-only)
 - `src/lib/auth/` — Auth.js magic-link (Resend) for buyers + partners
 - `src/lib/billing/` — Stripe firm subscription + seats
 - `src/db/` — Neon Postgres schema (Drizzle) + client
@@ -32,6 +33,7 @@ Built with **Next.js (App Router)** · Deployed on **Vercel** · Design patterns
 - Editable solicitor, searches, survey (L2/L3), mortgage fees (optional roll-in), removals, furniture
 - Live day-one cash total + printable summary
 - **Anonymised lead marketplace:** buyers list a deal (email required, phone optional); partners browse masked leads and request contact; buyers approve/decline via magic-link inbox (`/inbox`)
+- **Lead PII at rest:** buyer name/email/phone/full postcode encrypted with AES-256-GCM (`PII_ENCRYPTION_KEY`); decrypted server-side only after approval
 - **Partner portal** (`/partner`): browse anonymised leads; request contact (unlimited while subscribed)
 - **Billing & seats** (`/partner/billing`): Stripe firm plan + seats; invite members by email (consumes a seat)
 - **Demo previews:** `/demo/partner`, `/demo/partner/billing`, `/demo/inbox` (sample data, no DB)
@@ -109,6 +111,7 @@ See `.env.example` for the full list. On Vercel (Production + Preview):
 | `DATABASE_URL` (+ optional `DATABASE_URL_UNPOOLED`) | Neon Postgres (pooled for app) |
 | `AUTH_SECRET` · `AUTH_URL` | Auth.js |
 | `AUTH_RESEND_KEY` · `EMAIL_FROM` | Magic-link + notification email |
+| `PII_ENCRYPTION_KEY` · optional `PII_ENCRYPTION_KEY_PREVIOUS` | AES-256-GCM for lead name/email/phone/postcode (`openssl rand -base64 32`) |
 | `LEAD_NOTIFY_EMAIL` / `LEAD_TO_EMAIL` | Optional ops ping (attribution included; no partner PII) |
 | `STRIPE_SECRET_KEY` · `STRIPE_WEBHOOK_SECRET` · `STRIPE_PRICE_FIRM_ID` · `STRIPE_PRICE_SEAT_ID` | Firm plan + seats |
 | `FIRM_MONTHLY_GBP` · `SEAT_MONTHLY_GBP` | Placeholder display prices (default 79 / 29) |
@@ -118,11 +121,12 @@ See `.env.example` for the full list. On Vercel (Production + Preview):
 1. **Neon:** Vercel → Project → Storage → create/connect Neon. Copy `DATABASE_URL` (and unpooled if offered).
 2. **Migrate:** `npm run db:push` (or `db:migrate`) against that URL.
 3. **Auth:** set `AUTH_SECRET` (`openssl rand -base64 32`), `AUTH_URL=https://stamp-solicitor-shock.vercel.app`.
-4. **Resend:** verify sending domain; set `AUTH_RESEND_KEY` + `EMAIL_FROM`.
-5. **Stripe:** create Product “Firm plan” (£79/mo) and “Extra seat” (£29/mo); paste Price IDs. Webhook → `/api/stripe/webhook` for `checkout.session.completed` + `customer.subscription.*`.
-6. **Seed a partner:** `SEED_FIRM_EMAIL=… SEED_FORCE_ACTIVE=1 npm run db:seed` (or subscribe via Billing UI).
+4. **PII encryption:** generate `PII_ENCRYPTION_KEY` with `openssl rand -base64 32` and set it on Production + Preview (server-only; never `NEXT_PUBLIC_`). Required before lead submit works.
+5. **Resend:** verify sending domain; set `AUTH_RESEND_KEY` + `EMAIL_FROM`.
+6. **Stripe:** create Product “Firm plan” (£79/mo) and “Extra seat” (£29/mo); paste Price IDs. Webhook → `/api/stripe/webhook` for `checkout.session.completed` + `customer.subscription.*`.
+7. **Seed a partner:** `SEED_FIRM_EMAIL=… SEED_FORCE_ACTIVE=1 npm run db:seed` (or subscribe via Billing UI).
 
-Privacy rule: partners never see buyer email/phone until the buyer approves that firm in `/inbox`.
+Privacy rule: partners never see buyer email/phone until the buyer approves that firm in `/inbox`. Contact fields are encrypted at rest; plaintext is decrypted only on the server for approval emails and approved partner views.
 
 Legacy `LEAD_PARTNERS_JSON` / Formspree open-forward paths are no longer the primary delivery — marketplace approve/decline replaces them.
 

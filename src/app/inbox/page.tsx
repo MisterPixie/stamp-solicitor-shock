@@ -8,7 +8,10 @@ import { BuyerInboxList } from "@/components/inbox/BuyerInboxList";
 
 export default async function InboxPage() {
   const session = await requireBuyerSession();
-  const items = await listBuyerInbox(session.user.email!);
+  const items = await listBuyerInbox({
+    userId: session.user.id,
+    email: session.user.email!,
+  });
 
   return (
     <PortalShell

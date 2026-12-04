@@ -20,6 +20,12 @@ declare module "next-auth" {
 }
 
 const hasDatabase = Boolean(process.env.DATABASE_URL);
+const secureCookies =
+  process.env.NODE_ENV === "production" ||
+  Boolean(process.env.AUTH_URL?.startsWith("https://"));
+
+/** Magic-link lifetime — short TTL; Auth.js stores SHA-256(token+secret), not the raw token. */
+const MAGIC_LINK_MAX_AGE_SECONDS = 15 * 60;
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...(hasDatabase
@@ -30,9 +36,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           sessionsTable: sessions,
           verificationTokensTable: verificationTokens,
         }),
-        session: { strategy: "database" as const },
+        session: {
+          strategy: "database" as const,
+          maxAge: 60 * 60 * 24 * 14, // 14 days
+          updateAge: 60 * 60 * 24,
+        },
       }
-    : { session: { strategy: "jwt" as const } }),
+    : {
+        session: {
+          strategy: "jwt" as const,
+          maxAge: 60 * 60 * 24 * 14,
+        },
+      }),
   providers: [
     Resend({
       apiKey: process.env.AUTH_RESEND_KEY || process.env.RESEND_API_KEY,
@@ -40,11 +55,48 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         process.env.EMAIL_FROM ||
         process.env.AUTH_EMAIL_FROM ||
         "Stamp + Solicitor Shock <onboarding@resend.dev>",
+      maxAge: MAGIC_LINK_MAX_AGE_SECONDS,
     }),
   ],
   pages: {
     signIn: "/login",
     verifyRequest: "/login?verify=1",
+  },
+  useSecureCookies: secureCookies,
+  cookies: {
+    sessionToken: {
+      name: secureCookies
+        ? "__Secure-authjs.session-token"
+        : "authjs.session-token",
+      options: {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        secure: secureCookies,
+      },
+    },
+    callbackUrl: {
+      name: secureCookies
+        ? "__Secure-authjs.callback-url"
+        : "authjs.callback-url",
+      options: {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        secure: secureCookies,
+      },
+    },
+    csrfToken: {
+      name: secureCookies
+        ? "__Host-authjs.csrf-token"
+        : "authjs.csrf-token",
+      options: {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        secure: secureCookies,
+      },
+    },
   },
   callbacks: {
     async session({ session, user, token }) {
