@@ -3,7 +3,9 @@ import { landTaxLabel } from "@/lib/tax";
 import { gbp, parseMoney } from "@/lib/format";
 import { BUYERS, NATIONS, PURCHASE_TYPES, SHARED_METHODS } from "./constants";
 import { Field } from "./Field";
+import { FIELD_HELP } from "./fieldHelp";
 import { formatWhole } from "./formatters";
+import { InfoTip } from "./InfoTip";
 import { MoneyInput, NumericDraftInput, PctInput } from "./NumericInputs";
 import { Segmented } from "./Segmented";
 import type { SurveyType } from "./types";
@@ -93,6 +95,7 @@ export function BuyingForm(props: BuyingFormProps) {
 
       <Field
         label={isShared ? "Full market value" : "Current market value"}
+        info={isShared ? FIELD_HELP.fullMarketValue : FIELD_HELP.marketValue}
         hint={
           isShared
             ? `Share price at ${sharePct}% is ${gbp(equityPrice)}. Live ${landTaxLabel(nation)} updates as you type.`
@@ -106,7 +109,7 @@ export function BuyingForm(props: BuyingFormProps) {
         />
       </Field>
 
-      <Field label="Location">
+      <Field label="Location" info={FIELD_HELP.location}>
         <Segmented
           options={NATIONS.map((n) => ({ id: n.id, label: n.label }))}
           value={nation}
@@ -115,7 +118,7 @@ export function BuyingForm(props: BuyingFormProps) {
         />
       </Field>
 
-      <Field label="Buyer type">
+      <Field label="Buyer type" info={FIELD_HELP.buyerType}>
         <Segmented
           options={BUYERS}
           value={buyerType}
@@ -126,6 +129,7 @@ export function BuyingForm(props: BuyingFormProps) {
 
       <Field
         label="Purchase type"
+        info={FIELD_HELP.purchaseType}
         hint="Shared ownership uses the initial share for deposit and (if paying in stages) for stamp."
       >
         <Segmented
@@ -140,6 +144,7 @@ export function BuyingForm(props: BuyingFormProps) {
         <>
           <Field
             label="Initial share"
+            info={FIELD_HELP.initialShare}
             hint={`You are buying ${sharePct}% — ${gbp(equityPrice)} of ${gbp(deferredPrice)}.`}
           >
             <PctInput
@@ -150,6 +155,7 @@ export function BuyingForm(props: BuyingFormProps) {
           </Field>
           <Field
             label="Stamp duty method"
+            info={FIELD_HELP.sharedMethod}
             hint="Stages = tax on the share premium now (staircasing later may add more). Election = tax on full market value once."
           >
             <Segmented
@@ -169,14 +175,16 @@ export function BuyingForm(props: BuyingFormProps) {
             checked={nonUkResident}
             onChange={(e) => setNonUkResident(e.target.checked)}
           />
-          <span>
+          <span className="check-row-text">
             Non-UK resident for SDLT (+2% surcharge on the taxable amount)
+            <InfoTip label="Non-UK resident" text={FIELD_HELP.nonUkResident} />
           </span>
         </label>
       ) : null}
 
       <Field
         label="Deposit"
+        info={FIELD_HELP.deposit}
         hint={`Your deposit is ${gbp(deposit)} (${depositPct}% of ${isShared ? "share price" : "purchase price"}).`}
       >
         <div className="split-row">
@@ -205,14 +213,14 @@ export function BuyingForm(props: BuyingFormProps) {
       <h2 className="panel-title nest">Optional overrides</h2>
 
       <div className="split-row">
-        <Field label="Solicitor / conveyancing">
+        <Field label="Solicitor / conveyancing" info={FIELD_HELP.solicitor}>
           <MoneyInput
             value={solicitor}
             onChange={setSolicitor}
             ariaLabel="Solicitor quote"
           />
         </Field>
-        <Field label="Searches">
+        <Field label="Searches" info={FIELD_HELP.searches}>
           <MoneyInput
             value={searches}
             onChange={setSearches}
@@ -221,7 +229,7 @@ export function BuyingForm(props: BuyingFormProps) {
         </Field>
       </div>
 
-      <Field label="Survey">
+      <Field label="Survey" info={FIELD_HELP.survey}>
         <Segmented
           options={[
             { id: "level2" as const, label: "Level 2 · £500" },
@@ -234,7 +242,7 @@ export function BuyingForm(props: BuyingFormProps) {
         />
       </Field>
 
-      <Field label="Mortgage fees">
+      <Field label="Mortgage fees" info={FIELD_HELP.mortgageFees}>
         <MoneyInput
           value={mortgageFees}
           onChange={setMortgageFees}
@@ -250,7 +258,7 @@ export function BuyingForm(props: BuyingFormProps) {
         <span>Roll mortgage fees into the loan (exclude from day-one cash)</span>
       </label>
 
-      <Field label="Removals buffer">
+      <Field label="Removals buffer" info={FIELD_HELP.removals}>
         <MoneyInput
           value={removals}
           onChange={setRemovals}
@@ -264,10 +272,13 @@ export function BuyingForm(props: BuyingFormProps) {
           checked={furnitureOn}
           onChange={(e) => setFurnitureOn(e.target.checked)}
         />
-        <span>Include furniture / white goods gap</span>
+        <span className="check-row-text">
+          Include furniture / white goods gap
+          <InfoTip label="Furniture buffer" text={FIELD_HELP.furniture} />
+        </span>
       </label>
       {furnitureOn ? (
-        <Field label="Furniture buffer">
+        <Field label="Furniture buffer" info={FIELD_HELP.furniture}>
           <MoneyInput
             value={furniture}
             onChange={setFurniture}

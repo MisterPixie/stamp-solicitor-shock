@@ -27,6 +27,7 @@ import { buildBuyingSummary, buildStairSummary } from "./buildSummary";
 import { ComparePanel } from "./ComparePanel";
 import { formatPct } from "./formatters";
 import { Field } from "./Field";
+import { FIELD_HELP } from "./fieldHelp";
 import { ResultsPanel } from "./ResultsPanel";
 import {
   applyScenario,
@@ -497,7 +498,7 @@ export default function Calculator() {
 
       <div className="calc-grid">
         <section className="panel inputs" aria-label="Purchase inputs">
-          <Field label="Mode">
+          <Field label="Mode" info={FIELD_HELP.mode}>
             <Segmented
               options={FLOWS}
               value={flow}

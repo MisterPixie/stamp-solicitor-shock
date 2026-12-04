@@ -2,7 +2,9 @@ import type { Nation, StairProjectionStep, TaxResult } from "@/lib/tax";
 import { landTaxLabel } from "@/lib/tax";
 import { COPY } from "@/lib/defaults";
 import { gbp } from "@/lib/format";
+import { FIELD_HELP } from "./fieldHelp";
 import { formatPct } from "./formatters";
+import { InfoTip } from "./InfoTip";
 import { StackRow } from "./StackRow";
 import type { SurveyType } from "./types";
 
@@ -55,7 +57,11 @@ export function ResultsPanel(props: ResultsPanelProps) {
     <>
       <div className="result-hero">
         <p className="result-kicker">
-          {isStair ? "Cash for this step" : "Cash needed day-one"}
+          <span>{isStair ? "Cash for this step" : "Cash needed day-one"}</span>
+          <InfoTip
+            label={isStair ? "Cash for this step" : "Cash needed day-one"}
+            text={isStair ? FIELD_HELP.stairCash : FIELD_HELP.dayOne}
+          />
         </p>
         <p className="result-total">{gbp(props.dayOne)}</p>
         <p className="result-sub">
@@ -102,17 +108,18 @@ function BuyStack(props: BuyingResults) {
       <StackRow
         title={`Stamp / land tax (${landTaxLabel(nation)})`}
         amount={tax.amount}
-        helper={`${tax.regime}. ${COPY.stamp}`}
+        helper={tax.regime}
+        info={FIELD_HELP.stamp}
       />
       <StackRow
         title="Conveyancing / solicitor"
         amount={solicitor}
-        helper={COPY.solicitor}
+        info={FIELD_HELP.solicitor}
       />
       <StackRow
         title="Local authority + other searches"
         amount={searches}
-        helper={COPY.searches}
+        info={FIELD_HELP.searches}
       />
       <StackRow
         title={
@@ -123,7 +130,7 @@ function BuyStack(props: BuyingResults) {
               : "Survey — Level 3"
         }
         amount={surveyCost}
-        helper={COPY.survey}
+        info={FIELD_HELP.survey}
         muted={surveyType === "none"}
       />
       <StackRow
@@ -131,15 +138,19 @@ function BuyStack(props: BuyingResults) {
           rollMortgage ? "Mortgage fees (rolled into loan)" : "Mortgage fees"
         }
         amount={mortgageDue}
-        helper={COPY.mortgage}
+        info={FIELD_HELP.mortgageFees}
         muted={rollMortgage}
       />
-      <StackRow title="Removals buffer" amount={removals} helper={COPY.removals} />
+      <StackRow
+        title="Removals buffer"
+        amount={removals}
+        info={FIELD_HELP.removals}
+      />
       {furnitureOn ? (
         <StackRow
           title="Furniture / white goods gap"
           amount={furnitureCost}
-          helper={COPY.furniture}
+          info={FIELD_HELP.furniture}
         />
       ) : null}
 
@@ -149,6 +160,7 @@ function BuyStack(props: BuyingResults) {
         title="Deposit"
         amount={deposit}
         helper={`${depositPct}% of ${isShared ? `share price (${gbp(equityPrice)})` : "purchase price"}`}
+        info={FIELD_HELP.deposit}
       />
       <div className="stack-total">
         <span>Day-one cash total</span>
@@ -183,26 +195,28 @@ function StairStack(props: StairResults) {
         title="Premium for extra share"
         amount={stepPremium}
         helper={`${formatPct(stepPct) || 0}% of current market value (${gbp(deferredPrice)}).`}
+        info={FIELD_HELP.premium}
       />
       <StackRow
         title={`Stamp / land tax (${landTaxLabel(nation)})`}
         amount={tax.amount}
-        helper={`${tax.regime}. ${COPY.stamp}`}
+        helper={tax.regime}
+        info={FIELD_HELP.stamp}
       />
       <StackRow
         title="Conveyancing / solicitor"
         amount={stairSolicitor}
-        helper={COPY.stairSolicitor}
+        info={FIELD_HELP.stairSolicitor}
       />
       <StackRow
         title="Valuation"
         amount={stairValuation}
-        helper={COPY.stairValuation}
+        info={FIELD_HELP.stairValuation}
       />
       <StackRow
         title="HA / landlord admin"
         amount={stairHaAdmin}
-        helper={COPY.stairHaAdmin}
+        info={FIELD_HELP.stairHaAdmin}
       />
       <StackRow
         title={
@@ -211,7 +225,7 @@ function StairStack(props: StairResults) {
             : "Mortgage fees"
         }
         amount={stairMortgageDue}
-        helper={COPY.mortgage}
+        info={FIELD_HELP.mortgageFees}
         muted={rollStairMortgage}
       />
       <div className="stack-divider" />

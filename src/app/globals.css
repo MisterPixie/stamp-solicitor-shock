@@ -148,6 +148,13 @@ a {
   margin-bottom: 1rem;
 }
 
+.field-head {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
 .field-label {
   font-size: 0.92rem;
   font-weight: 650;
@@ -250,6 +257,14 @@ a {
   accent-color: var(--teal);
 }
 
+.check-row-text {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
 .result-hero {
   background:
     linear-gradient(145deg, var(--ink) 0%, #14353c 55%, #0f6e68 120%);
@@ -262,10 +277,17 @@ a {
 
 .result-kicker {
   margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   font-size: 0.78rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   opacity: 0.8;
+}
+
+.result-kicker .info-tip-btn {
+  opacity: 1;
 }
 
 .result-total {
@@ -320,6 +342,10 @@ a {
 
 .stack-title {
   margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
   font-weight: 700;
   font-size: 0.95rem;
 }
@@ -811,5 +837,141 @@ a {
 
   .share-row {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Info tip — Mobbin/Gusto-style circled “i” + dismissible popover */
+.info-tip {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.info-tip-btn {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  padding: 0;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in oklab, var(--ink) 35%, transparent);
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.info-tip-btn:hover,
+.info-tip.is-open .info-tip-btn,
+.info-tip-btn:focus-visible {
+  border-color: var(--teal);
+  background: color-mix(in oklab, var(--teal) 12%, white);
+  color: var(--teal-deep);
+  outline: none;
+}
+
+.info-tip-btn:focus-visible {
+  box-shadow: 0 0 0 3px rgba(15, 110, 104, 0.2);
+}
+
+.info-tip-panel {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 0.45rem);
+  left: 0;
+  width: min(17.5rem, calc(100vw - 2.5rem));
+  padding: 0.7rem 0.75rem 0.8rem;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 32px rgba(11, 31, 36, 0.16);
+  color: var(--ink);
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+  animation: tip-rise 0.16s ease both;
+}
+
+.stack-title .info-tip-panel,
+.result-kicker .info-tip-panel,
+.field-head .info-tip-panel {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.info-tip-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+
+.info-tip-panel-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.info-tip-close {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.1rem;
+  line-height: 1;
+  padding: 0 0.1rem;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.info-tip-close:hover,
+.info-tip-close:focus-visible {
+  color: var(--ink);
+  outline: none;
+}
+
+.info-tip-panel-body {
+  display: block;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+@keyframes tip-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stack-title .info-tip-panel,
+.field-head .info-tip-panel {
+  animation: tip-rise-center 0.16s ease both;
+}
+
+@keyframes tip-rise-center {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
   }
 }
