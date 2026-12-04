@@ -246,6 +246,13 @@ export default function UkStaircasingCostsPage() {
             Estimates only — not tax or legal advice. Confirm with your housing
             association and conveyancer before you instruct.
           </p>
+          <p className="seo-footer-legal">
+            <Link href="/terms">Terms</Link>
+            {" · "}
+            <Link href="/privacy">Privacy</Link>
+            {" · "}
+            <Link href="/acceptable-use">Acceptable use</Link>
+          </p>
           <Link href="/">Back to {SITE_NAME}</Link>
         </footer>
       </div>

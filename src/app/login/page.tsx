@@ -1,6 +1,7 @@
 export const instant = false;
 
 import Link from "next/link";
+import { LegalLinks } from "@/components/legal";
 import { MagicLinkForm } from "@/components/marketplace/MagicLinkForm";
 import { AuthSessionProvider } from "@/components/marketplace/AuthSessionProvider";
 
@@ -33,6 +34,7 @@ export default async function LoginPage({
       <p className="portal-fine">
         Partner firm? <Link href="/partner/login">Sign in here</Link>
       </p>
+      <LegalLinks className="legal-links legal-links-portal" />
     </div>
   );
 }

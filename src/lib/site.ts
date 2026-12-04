@@ -30,3 +30,6 @@ export const GUIDE_PATHS = {
   sharedOwnership: "/uk-shared-ownership-stamp-duty-costs",
   staircasing: "/uk-staircasing-costs",
 } as const;
+
+/** Re-export for callers that already import from `@/lib/site`. */
+export { LEGAL_PATHS } from "@/lib/legal/paths";

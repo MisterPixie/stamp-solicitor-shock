@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition, type FormEvent } from "react";
+import { LegalLinks } from "@/components/legal";
 import {
   captureAttributionFromUrl,
   type LeadAttribution,
@@ -233,6 +234,7 @@ export function LeadForm({
 
       <p className="lead-fca">{COPY.leadFcaDisclosure}</p>
       <p className="lead-fineprint">{COPY.leadDisclaimer}</p>
+      <LegalLinks className="legal-links legal-links-lead" />
       {attribution.utmSource || attribution.partnerKey ? (
         <p className="lead-attr" aria-hidden="true">
           Source tracked

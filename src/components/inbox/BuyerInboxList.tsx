@@ -13,7 +13,7 @@ export type BuyerInboxLeadGroup = {
   lead: {
     id: string;
     postcode: string;
-    priceBand: string;
+    priceBand: string | null;
     interest: string;
     createdAt: Date;
   };
