@@ -9,7 +9,7 @@ Built with **Next.js (App Router)** · Deployed on **Vercel** · Design patterns
 - `src/lib/tax/` — tax domain: types, rates, regimes, purchase estimate, staircasing (barrel: `@/lib/tax`)
 - `src/lib/purchase-pack/` — tenure / RtB / auction / HtB notes + defaults (kept out of the tax engine)
 - `src/lib/scenario/` — share/compare: encode-decode URL payloads, scenario totals, A/B variants
-- `src/lib/leads/` — quote lead validation + Resend/Formspree storage (API: `/api/leads`)
+- `src/lib/leads/` — quote lead validation, UTM attribution, env partner routing, Resend/Formspree/webhook delivery (API: `/api/leads`)
 - `src/components/calculator/` — UI: inputs, buying/staircasing forms, results, compare panel, share controls, lead form
 - `src/components/Calculator.tsx` — public re-export for the page
 
@@ -80,14 +80,31 @@ npm run dev
 
 ## Lead form (env)
 
-Set one of these on Vercel (Production + Preview):
+Routing order: **matched partner** (from `LEAD_PARTNERS_JSON`) → else **Ryan fallback** (`LEAD_TO_EMAIL` / Formspree). Partner IDs are **never** hardcoded — only what you put in env is used.
 
 | Vars | Behaviour |
 | --- | --- |
-| `RESEND_API_KEY` + `LEAD_TO_EMAIL` | Emails the lead (optional `LEAD_FROM_EMAIL`, defaults to Resend onboarding sender) |
-| `FORMSPREE_ENDPOINT` | POSTs the lead to your Formspree form URL |
+| `RESEND_API_KEY` + `LEAD_TO_EMAIL` | Ryan fallback email when no partner matches (or partner delivery fails). Optional `LEAD_FROM_EMAIL`. |
+| `LEAD_PARTNERS_JSON` | JSON array of partners: `{ id, email?, webhookUrl?, interests?, sources?, utmMedium?, utmCampaign? }`. `id` required; need `email` and/or `webhookUrl`; need at least one of `sources` / `interests` / `utmMedium` / `utmCampaign`. |
+| `FORMSPREE_ENDPOINT` | Alternate Ryan fallback if Resend isn’t set |
 
-Locally, with neither set, submissions log to the server console (`dev-log`).
+Example `LEAD_PARTNERS_JSON` (replace with **your** real partner ids / destinations):
+
+```json
+[
+  {
+    "id": "YOUR_PARTNER_ID",
+    "email": "partner-inbox@example.com",
+    "webhookUrl": "https://example.com/hooks/leads",
+    "interests": ["conveyancer", "broker"],
+    "sources": ["utm_or_partner_key_you_use_in_links"]
+  }
+]
+```
+
+Attribution is captured from the URL (`utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, `partner`, `ref`) and kept in `sessionStorage` for the tab. Matching prefers `sources` against `partner` / `ref` / `utm_source`.
+
+Locally, with no delivery env set, submissions log to the server console (`dev-log`).
 
 ## Deploy
 

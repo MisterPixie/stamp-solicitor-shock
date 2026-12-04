@@ -1,3 +1,4 @@
+import { normalizeAttribution } from "./attribution";
 import type { LeadInterest, LeadPayload } from "./types";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -23,6 +24,11 @@ export function parseLeadBody(raw: unknown):
   const shareUrl = String(body.shareUrl ?? "").trim();
   const consent = Boolean(body.consent);
   const company = String(body.company ?? "").trim();
+  const attribution = normalizeAttribution(
+    (body.attribution && typeof body.attribution === "object"
+      ? (body.attribution as Record<string, unknown>)
+      : body) as Record<string, unknown>,
+  );
 
   if (company) {
     // Honeypot filled — pretend success upstream by returning a soft reject
@@ -67,6 +73,7 @@ export function parseLeadBody(raw: unknown):
       summary: attachSummary ? summary : undefined,
       shareUrl: shareUrl || undefined,
       consent,
+      attribution,
     },
   };
 }
