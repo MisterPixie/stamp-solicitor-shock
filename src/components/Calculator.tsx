@@ -1,0 +1,510 @@
+"use client";
+
+import { useMemo, useState, useDeferredValue, startTransition } from "react";
+import {
+  BuyerType,
+  Nation,
+  RATES_AS_OF,
+  RATES_CHECKED,
+  estimateLandTax,
+  landTaxLabel,
+} from "@/lib/tax";
+import { COPY, DEFAULTS } from "@/lib/defaults";
+import { gbp, parseMoney } from "@/lib/format";
+
+type SurveyType = "level2" | "level3" | "none";
+
+const NATIONS: { id: Nation; label: string; short: string }[] = [
+  { id: "england_ni", label: "England & NI", short: "E&NI" },
+  { id: "scotland", label: "Scotland", short: "Scot" },
+  { id: "wales", label: "Wales", short: "Wales" },
+];
+
+const BUYERS: { id: BuyerType; label: string }[] = [
+  { id: "first_time", label: "First-time" },
+  { id: "next_home", label: "Next home" },
+  { id: "additional", label: "Additional" },
+];
+
+function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <label className="field">
+      <span className="field-label">{label}</span>
+      {children}
+      {hint ? <span className="field-hint">{hint}</span> : null}
+    </label>
+  );
+}
+
+function MoneyInput({
+  value,
+  onChange,
+  ariaLabel,
+}: {
+  value: number;
+  onChange: (n: number) => void;
+  ariaLabel: string;
+}) {
+  return (
+    <div className="money-input">
+      <span aria-hidden>£</span>
+      <input
+        type="text"
+        inputMode="numeric"
+        aria-label={ariaLabel}
+        value={value ? value.toLocaleString("en-GB") : ""}
+        onChange={(e) => onChange(parseMoney(e.target.value))}
+      />
+    </div>
+  );
+}
+
+function Segmented<T extends string>({
+  options,
+  value,
+  onChange,
+  ariaLabel,
+}: {
+  options: { id: T; label: string }[];
+  value: T;
+  onChange: (v: T) => void;
+  ariaLabel: string;
+}) {
+  return (
+    <div className="segmented" role="radiogroup" aria-label={ariaLabel}>
+      {options.map((opt) => (
+        <button
+          key={opt.id}
+          type="button"
+          role="radio"
+          aria-checked={value === opt.id}
+          className={value === opt.id ? "is-active" : undefined}
+          onClick={() => startTransition(() => onChange(opt.id))}
+        >
+          {opt.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function StackRow({
+  title,
+  amount,
+  helper,
+  muted,
+}: {
+  title: string;
+  amount: number;
+  helper: string;
+  muted?: boolean;
+}) {
+  return (
+    <div className={`stack-row ${muted ? "is-muted" : ""}`}>
+      <div>
+        <p className="stack-title">{title}</p>
+        <p className="stack-helper">{helper}</p>
+      </div>
+      <p className="stack-amount">{gbp(amount)}</p>
+    </div>
+  );
+}
+
+export default function Calculator() {
+  const [price, setPrice] = useState<number>(DEFAULTS.purchasePrice);
+  const [nation, setNation] = useState<Nation>("england_ni");
+  const [buyerType, setBuyerType] = useState<BuyerType>("first_time");
+  const [depositPct, setDepositPct] = useState<number>(DEFAULTS.depositPct);
+  const [solicitor, setSolicitor] = useState<number>(DEFAULTS.solicitor);
+  const [searches, setSearches] = useState<number>(DEFAULTS.searches);
+  const [surveyType, setSurveyType] = useState<SurveyType>("level2");
+  const [mortgageFees, setMortgageFees] = useState<number>(DEFAULTS.mortgageFees);
+  const [rollMortgage, setRollMortgage] = useState(false);
+  const [removals, setRemovals] = useState<number>(DEFAULTS.removals);
+  const [furnitureOn, setFurnitureOn] = useState(false);
+  const [furniture, setFurniture] = useState<number>(DEFAULTS.furniture);
+  const [leadName, setLeadName] = useState("");
+  const [leadEmail, setLeadEmail] = useState("");
+  const [copied, setCopied] = useState(false);
+
+  const deferredPrice = useDeferredValue(price);
+
+  const surveyCost =
+    surveyType === "level2"
+      ? DEFAULTS.surveyLevel2
+      : surveyType === "level3"
+        ? DEFAULTS.surveyLevel3
+        : 0;
+
+  const tax = useMemo(
+    () => estimateLandTax(deferredPrice, nation, buyerType),
+    [deferredPrice, nation, buyerType],
+  );
+
+  const deposit = Math.round((deferredPrice * depositPct) / 100);
+  const furnitureCost = furnitureOn ? furniture : 0;
+  const mortgageDue = rollMortgage ? 0 : mortgageFees;
+
+  const stackTotal =
+    tax.amount +
+    solicitor +
+    searches +
+    surveyCost +
+    mortgageDue +
+    removals +
+    furnitureCost;
+
+  const dayOne = deposit + stackTotal;
+
+  const summaryText = useMemo(() => {
+    const lines = [
+      "Stamp + Solicitor Shock — day-one cash estimate",
+      `Purchase: ${gbp(deferredPrice)} · ${NATIONS.find((n) => n.id === nation)?.label} · ${BUYERS.find((b) => b.id === buyerType)?.label}`,
+      `Deposit (${depositPct}%): ${gbp(deposit)}`,
+      `${landTaxLabel(nation)} (${tax.regime}): ${gbp(tax.amount)}`,
+      `Solicitor: ${gbp(solicitor)}`,
+      `Searches: ${gbp(searches)}`,
+      `Survey: ${gbp(surveyCost)}`,
+      `Mortgage fees: ${gbp(mortgageFees)}${rollMortgage ? " (rolled into loan)" : ""}`,
+      `Removals buffer: ${gbp(removals)}`,
+      furnitureOn ? `Furniture gap: ${gbp(furniture)}` : null,
+      `Cash needed day-one: ${gbp(dayOne)}`,
+      "",
+      COPY.footer,
+      `Rates checked ${RATES_CHECKED}. ${RATES_AS_OF}`,
+    ].filter(Boolean);
+    return lines.join("\n");
+  }, [
+    deferredPrice,
+    nation,
+    buyerType,
+    depositPct,
+    deposit,
+    tax,
+    solicitor,
+    searches,
+    surveyCost,
+    mortgageFees,
+    rollMortgage,
+    removals,
+    furnitureOn,
+    furniture,
+    dayOne,
+  ]);
+
+  const mailto = `mailto:?subject=${encodeURIComponent(
+    "Stamp + Solicitor Shock estimate",
+  )}&body=${encodeURIComponent(
+    `${leadName ? `From: ${leadName}\n` : ""}${leadEmail ? `Email: ${leadEmail}\n\n` : ""}${summaryText}\n\n${COPY.cta}`,
+  )}`;
+
+  async function copySummary() {
+    try {
+      await navigator.clipboard.writeText(summaryText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.prompt("Copy summary:", summaryText);
+    }
+  }
+
+  const chips = [
+    NATIONS.find((n) => n.id === nation)?.label,
+    BUYERS.find((b) => b.id === buyerType)?.label,
+    `${depositPct}% deposit`,
+    landTaxLabel(nation),
+  ];
+
+  return (
+    <div className="calc-shell">
+      <header className="hero">
+        <p className="brand">Stamp + Solicitor Shock</p>
+        <h1 className="hero-line">
+          The cash you need on top of the mortgage — before you celebrate the
+          offer.
+        </h1>
+        <p className="hero-sub">
+          Live UK estimate for stamp / land tax, conveyancing, survey, and the
+          buffers people forget. Mobile-first. No login.
+        </p>
+      </header>
+
+      <div className="calc-grid">
+        <section className="panel inputs" aria-label="Purchase inputs">
+          <h2 className="panel-title">Your purchase</h2>
+
+          <Field
+            label="Purchase price"
+            hint={`Live ${landTaxLabel(nation)} estimate updates as you type.`}
+          >
+            <MoneyInput
+              value={price}
+              onChange={setPrice}
+              ariaLabel="Purchase price"
+            />
+          </Field>
+
+          <Field label="Location">
+            <Segmented
+              options={NATIONS.map((n) => ({ id: n.id, label: n.label }))}
+              value={nation}
+              onChange={setNation}
+              ariaLabel="Nation"
+            />
+          </Field>
+
+          <Field label="Buyer type">
+            <Segmented
+              options={BUYERS}
+              value={buyerType}
+              onChange={setBuyerType}
+              ariaLabel="Buyer type"
+            />
+          </Field>
+
+          <Field
+            label="Deposit"
+            hint={`Your deposit is ${gbp(deposit)} (${depositPct}% of price).`}
+          >
+            <div className="split-row">
+              <div className="money-input">
+                <span aria-hidden>£</span>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  aria-label="Deposit amount"
+                  value={deposit ? deposit.toLocaleString("en-GB") : ""}
+                  onChange={(e) => {
+                    const amt = parseMoney(e.target.value);
+                    if (price > 0) {
+                      setDepositPct(
+                        Math.min(100, Math.round((amt / price) * 1000) / 10),
+                      );
+                    }
+                  }}
+                />
+              </div>
+              <div className="money-input pct">
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  step={0.5}
+                  aria-label="Deposit percent"
+                  value={depositPct}
+                  onChange={(e) => setDepositPct(Number(e.target.value) || 0)}
+                />
+                <span aria-hidden>%</span>
+              </div>
+            </div>
+          </Field>
+
+          <h2 className="panel-title nest">Optional overrides</h2>
+
+          <div className="split-row">
+            <Field label="Solicitor / conveyancing">
+              <MoneyInput
+                value={solicitor}
+                onChange={setSolicitor}
+                ariaLabel="Solicitor quote"
+              />
+            </Field>
+            <Field label="Searches">
+              <MoneyInput
+                value={searches}
+                onChange={setSearches}
+                ariaLabel="Local authority searches"
+              />
+            </Field>
+          </div>
+
+          <Field label="Survey">
+            <Segmented
+              options={[
+                { id: "level2" as const, label: "Level 2 · £500" },
+                { id: "level3" as const, label: "Level 3 · £1,000" },
+                { id: "none" as const, label: "Skip" },
+              ]}
+              value={surveyType}
+              onChange={setSurveyType}
+              ariaLabel="Survey type"
+            />
+          </Field>
+
+          <Field label="Mortgage fees">
+            <MoneyInput
+              value={mortgageFees}
+              onChange={setMortgageFees}
+              ariaLabel="Mortgage fees"
+            />
+          </Field>
+          <label className="check-row">
+            <input
+              type="checkbox"
+              checked={rollMortgage}
+              onChange={(e) => setRollMortgage(e.target.checked)}
+            />
+            <span>Roll mortgage fees into the loan (exclude from day-one cash)</span>
+          </label>
+
+          <Field label="Removals buffer">
+            <MoneyInput
+              value={removals}
+              onChange={setRemovals}
+              ariaLabel="Removals buffer"
+            />
+          </Field>
+
+          <label className="check-row">
+            <input
+              type="checkbox"
+              checked={furnitureOn}
+              onChange={(e) => setFurnitureOn(e.target.checked)}
+            />
+            <span>Include furniture / white goods gap</span>
+          </label>
+          {furnitureOn ? (
+            <Field label="Furniture buffer">
+              <MoneyInput
+                value={furniture}
+                onChange={setFurniture}
+                ariaLabel="Furniture buffer"
+              />
+            </Field>
+          ) : null}
+        </section>
+
+        <section className="panel results" aria-label="Day-one cash results">
+          <div className="result-hero">
+            <p className="result-kicker">Cash needed day-one</p>
+            <p className="result-total">{gbp(dayOne)}</p>
+            <p className="result-sub">{COPY.dayOne}</p>
+            <div className="chips">
+              {chips.map((c) => (
+                <span key={c} className="chip">
+                  {c}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="stack">
+            <StackRow
+              title={`Stamp / land tax (${landTaxLabel(nation)})`}
+              amount={tax.amount}
+              helper={`${tax.regime}. ${COPY.stamp}`}
+            />
+            <StackRow
+              title="Conveyancing / solicitor"
+              amount={solicitor}
+              helper={COPY.solicitor}
+            />
+            <StackRow
+              title="Local authority + other searches"
+              amount={searches}
+              helper={COPY.searches}
+            />
+            <StackRow
+              title={
+                surveyType === "none"
+                  ? "Survey (skipped)"
+                  : surveyType === "level2"
+                    ? "Survey — Level 2"
+                    : "Survey — Level 3"
+              }
+              amount={surveyCost}
+              helper={COPY.survey}
+              muted={surveyType === "none"}
+            />
+            <StackRow
+              title={
+                rollMortgage
+                  ? "Mortgage fees (rolled into loan)"
+                  : "Mortgage fees"
+              }
+              amount={mortgageDue}
+              helper={COPY.mortgage}
+              muted={rollMortgage}
+            />
+            <StackRow
+              title="Removals buffer"
+              amount={removals}
+              helper={COPY.removals}
+            />
+            {furnitureOn ? (
+              <StackRow
+                title="Furniture / white goods gap"
+                amount={furnitureCost}
+                helper={COPY.furniture}
+              />
+            ) : null}
+
+            <div className="stack-divider" />
+
+            <StackRow
+              title="Deposit"
+              amount={deposit}
+              helper={`${depositPct}% of purchase price`}
+            />
+            <div className="stack-total">
+              <span>Day-one cash total</span>
+              <strong>{gbp(dayOne)}</strong>
+            </div>
+            <p className="tax-note">{tax.note}</p>
+          </div>
+
+          <div className="cta-block">
+            <p className="cta-copy">{COPY.cta}</p>
+            <div className="lead-fields">
+              <input
+                type="text"
+                placeholder="Your name (optional)"
+                value={leadName}
+                onChange={(e) => setLeadName(e.target.value)}
+                aria-label="Your name"
+              />
+              <input
+                type="email"
+                placeholder="Email (optional)"
+                value={leadEmail}
+                onChange={(e) => setLeadEmail(e.target.value)}
+                aria-label="Email"
+              />
+            </div>
+            <div className="cta-actions">
+              <a className="btn primary" href={mailto}>
+                Email this summary
+              </a>
+              <button type="button" className="btn ghost" onClick={copySummary}>
+                {copied ? "Copied" : "Copy summary"}
+              </button>
+              <button
+                type="button"
+                className="btn ghost"
+                onClick={() => window.print()}
+              >
+                Print
+              </button>
+            </div>
+          </div>
+
+          <aside className="disclaimer">
+            <p>{COPY.footer}</p>
+            <p className="rates-meta">
+              Rates checked {RATES_CHECKED} (Europe/London). {RATES_AS_OF}.{" "}
+              Sources: GOV.UK SDLT, Revenue Scotland LBTT/ADS, GOV.WALES LTT.
+            </p>
+          </aside>
+        </section>
+      </div>
+    </div>
+  );
+}
