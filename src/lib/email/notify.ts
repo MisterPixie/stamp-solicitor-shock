@@ -144,6 +144,71 @@ export async function sendBuyerErasureConfirmation(opts: {
   });
 }
 
+export async function sendFirmApplicationNotice(opts: {
+  firmId: string;
+  firmName: string;
+  workEmail: string;
+  workEmailIsFreeMailer: boolean;
+  companiesHouseNumber: string | null;
+  regulatorType: string | null;
+  regulatorNumber: string | null;
+  phone: string;
+  companiesHouseHint: string | null;
+}) {
+  const to =
+    process.env.PARTNER_ADMIN_NOTIFY_EMAIL ||
+    process.env.LEAD_NOTIFY_EMAIL ||
+    process.env.PARTNER_ADMIN_EMAILS?.split(",")[0]?.trim();
+  if (!to) {
+    console.info("[firm-apply] no notify email configured", opts.firmId);
+    return;
+  }
+
+  const base = appBaseUrl();
+  await sendEmail({
+    to,
+    subject: `Firm application pending — ${opts.firmName}`,
+    text: [
+      "A new conveyancer/solicitor firm applied for partner access.",
+      "",
+      `Firm: ${opts.firmName}`,
+      `Work email: ${opts.workEmail}${opts.workEmailIsFreeMailer ? " (free mailer — review carefully)" : ""}`,
+      `Phone: ${opts.phone}`,
+      `Companies House: ${opts.companiesHouseNumber || "—"}`,
+      opts.companiesHouseHint ? `CH hint: ${opts.companiesHouseHint}` : null,
+      `Regulator: ${opts.regulatorType || "—"} ${opts.regulatorNumber || ""}`.trim(),
+      "",
+      `Review / approve: ${base}/admin/firms`,
+      `Firm id: ${opts.firmId}`,
+      "",
+      "— Stamp + Solicitor Shock",
+    ]
+      .filter((line) => line !== null)
+      .join("\n"),
+  });
+}
+
+export async function sendFirmVerifiedNotice(opts: {
+  to: string;
+  firmName: string;
+}) {
+  const base = appBaseUrl();
+  await sendEmail({
+    to: opts.to,
+    subject: `${opts.firmName} is verified — partner access unlocked`,
+    text: [
+      `Hi,`,
+      "",
+      `${opts.firmName} has been verified on Stamp + Solicitor Shock.`,
+      "You can now subscribe, invite seats, and browse anonymised leads.",
+      "",
+      `Open the partner portal: ${base}/partner/login`,
+      "",
+      "— Stamp + Solicitor Shock",
+    ].join("\n"),
+  });
+}
+
 export async function sendPartnerApprovalNotice(opts: {
   firmId: string;
   firmName: string;

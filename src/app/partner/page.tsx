@@ -1,15 +1,22 @@
 export const instant = false;
 
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { requirePartnerSession } from "@/lib/auth/guards";
 import { listAnonymisedLeads } from "@/lib/marketplace";
 import { firmHasActiveSubscription } from "@/lib/billing";
+import { isFirmApproved } from "@/lib/firm-verification";
 import { partnerNav } from "@/lib/partner/nav";
 import { PortalShell } from "@/components/marketplace/PortalShell";
 import { LeadBrowseList } from "@/components/partner/LeadBrowseList";
 
 export default async function PartnerHomePage() {
   const { session, firm } = await requirePartnerSession();
+
+  if (!isFirmApproved(firm.verificationStatus)) {
+    redirect("/partner/pending");
+  }
+
   const active = firmHasActiveSubscription(firm.stripeSubscriptionStatus);
   const leads = active ? await listAnonymisedLeads(firm.id) : [];
 

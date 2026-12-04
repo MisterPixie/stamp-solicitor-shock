@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { getDb, firms, firmMembers } from "@/db";
+import { isFirmApproved } from "@/lib/firm-verification/status";
 
 const ACTIVE = new Set(["active", "trialing"]);
 
@@ -23,10 +24,24 @@ export async function getFirmForUser(userId: string) {
   return rows[0] ?? null;
 }
 
+/**
+ * Partner actions that touch leads/billing require an approved + subscribed firm.
+ */
 export async function requireActiveFirm(userId: string) {
   const row = await getFirmForUser(userId);
   if (!row) {
     return { ok: false as const, error: "No firm membership.", status: 403 };
+  }
+  if (!isFirmApproved(row.firm.verificationStatus)) {
+    return {
+      ok: false as const,
+      error:
+        row.firm.verificationStatus === "rejected"
+          ? "This firm application was not approved."
+          : "Firm verification is still pending. You cannot browse leads until approved.",
+      status: 403,
+      firm: row.firm,
+    };
   }
   if (!firmHasActiveSubscription(row.firm.stripeSubscriptionStatus)) {
     return {

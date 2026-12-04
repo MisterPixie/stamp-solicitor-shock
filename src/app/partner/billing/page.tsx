@@ -7,11 +7,13 @@ import {
   monthlyTotalGbp,
   PRICING,
 } from "@/lib/billing";
+import { isFirmApproved } from "@/lib/firm-verification";
 import { partnerNav } from "@/lib/partner/nav";
 import { PortalShell } from "@/components/marketplace/PortalShell";
 import { BillingActions } from "@/components/partner/BillingActions";
 import { InviteMemberForm } from "@/components/partner/InviteMemberForm";
 import { MemberList } from "@/components/partner/MemberList";
+import { PendingVerificationPanel } from "@/components/partner/PendingVerificationPanel";
 
 export default async function PartnerBillingPage({
   searchParams,
@@ -20,6 +22,19 @@ export default async function PartnerBillingPage({
 }) {
   const params = await searchParams;
   const { session, firm, membershipRole } = await requirePartnerSession();
+
+  if (!isFirmApproved(firm.verificationStatus)) {
+    return (
+      <PortalShell
+        title={firm.name}
+        email={session.user.email}
+        nav={partnerNav()}
+      >
+        <PendingVerificationPanel firm={firm} />
+      </PortalShell>
+    );
+  }
+
   const active = firmHasActiveSubscription(firm.stripeSubscriptionStatus);
   const members = await listFirmMembers(firm.id);
   const seatsUsed = members.length;
@@ -93,7 +108,7 @@ export default async function PartnerBillingPage({
           <h2>Team members</h2>
           <p className="muted">
             Invite by email to assign a seat. Buy extra seats in Stripe first if
-            you&apos;re full.
+            you&apos;re full. Invites only work for verified firms.
           </p>
         </div>
         <MemberList members={members} />

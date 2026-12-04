@@ -2889,3 +2889,175 @@ a.lead-browse-area:hover {
     align-self: flex-start;
   }
 }
+
+/* Partner firm verification / apply */
+.apply-page {
+  width: min(560px, calc(100% - 2rem));
+}
+
+.apply-card {
+  gap: 1.1rem;
+}
+
+.apply-kicker {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--teal-deep);
+}
+
+.apply-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.apply-regions {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.apply-regions legend {
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 0.55rem;
+}
+
+.apply-region-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem 0.75rem;
+}
+
+.apply-region-item {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+
+.apply-fine {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.apply-callout {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--shock) 28%, white);
+  border: 1px solid var(--line);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.pending-panel {
+  padding: 1.5rem 1.35rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--card) 88%, var(--teal) 12%);
+  display: grid;
+  gap: 0.85rem;
+  max-width: 40rem;
+  animation: rise 0.5s ease both;
+}
+
+.pending-panel h1 {
+  margin: 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(1.45rem, 2.6vw, 1.85rem);
+  letter-spacing: -0.02em;
+}
+
+.pending-panel > p {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+
+.pending-meta {
+  margin: 0.25rem 0 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.pending-meta > div {
+  display: grid;
+  grid-template-columns: 8.5rem 1fr;
+  gap: 0.5rem;
+  align-items: baseline;
+}
+
+.pending-meta dt {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pending-meta dd {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+
+.status-pending {
+  background: color-mix(in oklab, var(--shock) 35%, white);
+}
+
+.status-approved {
+  background: color-mix(in oklab, var(--teal) 28%, white);
+}
+
+.status-rejected {
+  background: color-mix(in oklab, #c45c5c 22%, white);
+}
+
+.admin-page {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+.admin-firms {
+  display: grid;
+  gap: 1rem;
+}
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.admin-actions .btn {
+  padding: 0.4rem 0.7rem;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 720px) {
+  .apply-grid,
+  .apply-region-list,
+  .pending-meta > div {
+    grid-template-columns: 1fr;
+  }
+}

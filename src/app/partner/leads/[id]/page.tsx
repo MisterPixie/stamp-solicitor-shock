@@ -1,9 +1,10 @@
 export const instant = false;
 
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { requirePartnerSession } from "@/lib/auth/guards";
 import { getPartnerLeadView } from "@/lib/marketplace";
+import { isFirmApproved } from "@/lib/firm-verification";
 import { partnerNav } from "@/lib/partner/nav";
 import { PortalShell } from "@/components/marketplace/PortalShell";
 import { RequestContactButton } from "@/components/partner/RequestContactButton";
@@ -15,6 +16,11 @@ export default async function PartnerLeadPage({
 }) {
   const { id } = await params;
   const { session, firm } = await requirePartnerSession();
+
+  if (!isFirmApproved(firm.verificationStatus)) {
+    redirect("/partner/pending");
+  }
+
   const lead = await getPartnerLeadView({ firmId: firm.id, leadId: id });
   if (!lead) notFound();
 

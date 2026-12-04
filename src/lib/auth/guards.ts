@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "./config";
 import { getFirmForUser } from "@/lib/billing/subscription";
+import { isFirmApproved } from "@/lib/firm-verification/status";
 
 export async function requireBuyerSession(callbackUrl = "/inbox") {
   const session = await auth();
@@ -17,7 +18,16 @@ export async function requirePartnerSession() {
   }
   const membership = await getFirmForUser(session.user.id);
   if (!membership) {
-    redirect("/partner/login?error=no-firm");
+    redirect("/partner/apply");
   }
   return { session, ...membership };
+}
+
+/** Partner session that must already be verification-approved. */
+export async function requireApprovedPartnerSession() {
+  const result = await requirePartnerSession();
+  if (!isFirmApproved(result.firm.verificationStatus)) {
+    redirect("/partner/pending");
+  }
+  return result;
 }
