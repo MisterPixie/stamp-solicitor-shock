@@ -1,3 +1,4 @@
+import { LegalLinks } from "@/components/legal";
 import { COPY } from "@/lib/defaults";
 import { RATES_META, allPrimaryTaxSources } from "@/lib/tax";
 import { LeadForm } from "./LeadForm";
@@ -50,6 +51,7 @@ export function SummaryCta({
             </li>
           ))}
         </ul>
+        <LegalLinks className="legal-links legal-links-disclaimer" />
       </aside>
     </>
   );

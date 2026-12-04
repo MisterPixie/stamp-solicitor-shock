@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { LEGAL_PATHS } from "@/lib/legal";
 import { GUIDE_PATHS, SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -28,6 +29,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified,
       changeFrequency: "weekly",
       priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}${LEGAL_PATHS.terms}`,
+      lastModified,
+      changeFrequency: "yearly",
+      priority: 0.4,
+    },
+    {
+      url: `${SITE_URL}${LEGAL_PATHS.privacy}`,
+      lastModified,
+      changeFrequency: "yearly",
+      priority: 0.4,
+    },
+    {
+      url: `${SITE_URL}${LEGAL_PATHS.acceptableUse}`,
+      lastModified,
+      changeFrequency: "yearly",
+      priority: 0.3,
     },
   ];
 }
