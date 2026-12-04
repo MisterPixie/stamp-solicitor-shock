@@ -222,7 +222,7 @@ export const PRIVACY_DOC: LegalDocumentMeta = {
         p(
           "Buyers can use self-serve tools at ",
           link("/account/data", "Your data"),
-          " (download JSON export; request deletion). Full UK GDPR rights detail: ",
+          " (download Excel ZIP export; request deletion). Full UK GDPR rights detail: ",
           link(LEGAL_PATHS.gdpr, "GDPR & Data Rights"),
           ".",
         ),

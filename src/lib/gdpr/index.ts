@@ -3,6 +3,15 @@ export {
   buildBuyerExportPayload,
   type BuyerDataExport,
 } from "./export-payload";
+export {
+  buildExportSections,
+  type SpreadsheetSection,
+} from "./export-sections";
+export {
+  exportZipFilename,
+  formatMoneyFromPence,
+} from "./export-format";
+export type { BuyerExportArchive } from "./export-zip";
 export { requestBuyerErasure, getBuyerErasureState } from "./erasure";
 export {
   buyerOwnsLead,

@@ -5,14 +5,17 @@ import {
   buildBuyerExportPayload,
   type BuyerDataExport,
 } from "./export-payload";
+import { buildExportSections, sectionSummary } from "./export-sections";
+import { exportZipFilename } from "./export-format";
+import { zipExportSections, type BuyerExportArchive } from "./export-zip";
 
-export type { BuyerDataExport };
+export type { BuyerDataExport, BuyerExportArchive };
 export { buildBuyerExportPayload };
 
-/** Load + decrypt buyer data for DSAR JSON download (server-only). */
+/** Load + decrypt buyer data and pack a human-friendly Excel ZIP (server-only). */
 export async function exportBuyerData(
   opts: BuyerIdentity & { userId: string },
-): Promise<BuyerDataExport> {
+): Promise<BuyerExportArchive> {
   const db = getDb();
   const email = opts.email.trim().toLowerCase();
 
@@ -81,14 +84,20 @@ export async function exportBuyerData(
     priorRequests,
   });
 
+  const sections = buildExportSections(payload);
+  const archive = await zipExportSections(
+    sections,
+    exportZipFilename(payload.exportedAt),
+  );
+
   await db.insert(dataSubjectRequests).values({
     userId: opts.userId,
     email,
     type: "export",
     status: "completed",
-    notes: `JSON export of ${payload.leads.length} lead(s).`,
+    notes: `Excel ZIP export (${sectionSummary(sections)}).`,
     processedAt: new Date(),
   });
 
-  return payload;
+  return archive;
 }
