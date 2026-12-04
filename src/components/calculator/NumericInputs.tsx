@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { parseMoney } from "@/lib/format";
 import { formatPct, formatWhole, parsePct } from "./formatters";
 
@@ -28,10 +28,6 @@ export function NumericDraftInput({
 }) {
   const [focused, setFocused] = useState(false);
   const [draft, setDraft] = useState(() => formatDisplay(value));
-
-  useEffect(() => {
-    if (!focused) setDraft(formatDisplay(value));
-  }, [value, focused, formatDisplay]);
 
   function commitDraft(raw: string) {
     setDraft(raw);

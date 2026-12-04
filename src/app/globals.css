@@ -466,6 +466,197 @@ a {
   border-bottom: 1px solid color-mix(in oklab, var(--ink) 8%, transparent);
 }
 
+.compare {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--line);
+  animation: rise 0.45s ease both;
+}
+
+.compare-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.compare-kicker {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.compare-sub {
+  margin: 0.25rem 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+  max-width: 36ch;
+}
+
+.compare-body {
+  margin-top: 1rem;
+}
+
+.compare-heroes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.compare-card {
+  background: color-mix(in oklab, var(--paper-deep) 55%, #fff);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+  animation: pulse-in 0.4s ease both;
+}
+
+.compare-card-b {
+  background: color-mix(in oklab, var(--teal) 8%, #fff);
+  border-color: color-mix(in oklab, var(--teal) 35%, var(--line));
+}
+
+.compare-card-label {
+  margin: 0;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.compare-card-title {
+  margin: 0.35rem 0 0;
+  font-size: 0.88rem;
+  font-weight: 650;
+  line-height: 1.3;
+  min-height: 2.4em;
+}
+
+.compare-card-total {
+  margin: 0.45rem 0 0;
+  font-size: clamp(1.35rem, 3vw, 1.7rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--shock-ink);
+  background: var(--shock);
+  display: inline-block;
+  padding: 0.15rem 0.45rem;
+  border-radius: 8px;
+  line-height: 1.2;
+}
+
+.compare-card-hint {
+  margin: 0.35rem 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.compare-load {
+  margin-top: 0.65rem;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+.compare-delta {
+  margin: 0.85rem 0 0.65rem;
+  font-weight: 650;
+  font-size: 0.9rem;
+  color: var(--teal-deep);
+}
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.compare-table th,
+.compare-table td {
+  text-align: left;
+  padding: 0.55rem 0.4rem;
+  border-bottom: 1px solid color-mix(in oklab, var(--ink) 8%, transparent);
+}
+
+.compare-table thead th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.compare-table tbody th {
+  font-weight: 550;
+  color: var(--ink-soft);
+}
+
+.compare-table td:nth-child(2),
+.compare-table td:nth-child(3),
+.compare-table thead th:nth-child(2),
+.compare-table thead th:nth-child(3) {
+  text-align: right;
+}
+
+.compare-row-total th,
+.compare-row-total td {
+  font-weight: 750;
+  border-bottom: 0;
+  padding-top: 0.75rem;
+}
+
+.compare-b-edits {
+  margin-top: 1rem;
+  padding: 0.85rem 0 0;
+  border-top: 1px dashed var(--line);
+}
+
+.compare-b-title {
+  margin: 0 0 0.65rem;
+  font-weight: 650;
+  font-size: 0.9rem;
+}
+
+.compare-b-grid {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.share-bar {
+  margin-top: 1.15rem;
+  padding-top: 1rem;
+  border-top: 1px dashed var(--line);
+}
+
+.share-copy {
+  margin: 0 0 0.55rem;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.share-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.share-url {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 0.7rem 0.85rem;
+  font: inherit;
+  font-size: 0.8rem;
+  background: #fff;
+  color: var(--ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .cta-block {
   margin-top: 1.25rem;
   padding-top: 1rem;
@@ -583,7 +774,10 @@ a {
   body::before,
   .cta-actions,
   .lead-fields,
-  .inputs {
+  .inputs,
+  .compare-b-edits,
+  .share-bar .btn,
+  .compare-head .btn {
     display: none !important;
   }
 
@@ -608,6 +802,14 @@ a {
   }
 
   .segmented {
+    grid-template-columns: 1fr;
+  }
+
+  .compare-heroes {
+    grid-template-columns: 1fr;
+  }
+
+  .share-row {
     grid-template-columns: 1fr;
   }
 }

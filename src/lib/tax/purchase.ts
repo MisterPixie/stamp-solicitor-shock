@@ -44,7 +44,7 @@ export function estimateLandTax(
   const taxableConsideration =
     isShared && sharedMethod === "stages" ? premium : marketValue;
 
-  let base =
+  const base =
     nation === "england_ni"
       ? englandBase(taxableConsideration, buyerType, marketValue, isShared)
       : nation === "scotland"
