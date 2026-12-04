@@ -31,8 +31,9 @@ export default function DemoPartnerBillingPage() {
       <header className="portal-header">
         <h1>Billing & seats</h1>
         <p>
-          Firm plan via Stripe — unlimited contact requests. Seats are billed
-          separately; members consume a seat.
+          Firm plan via Stripe — commercially unlimited contact requests (a
+          daily abuse soft-cap still applies). Seats are billed separately;
+          members consume a seat.
         </p>
       </header>
 

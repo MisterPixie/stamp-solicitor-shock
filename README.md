@@ -125,14 +125,16 @@ See `.env.example` for the full list. On Vercel (Production + Preview):
 | `PARTNER_ADMIN_EMAILS` and/or `PARTNER_ADMIN_SECRET` | Ryan approve path for `/admin/firms` |
 | `PARTNER_ADMIN_NOTIFY_EMAIL` | Optional ping on new firm applications |
 | `COMPANIES_HOUSE_API_KEY` | Optional live CH lookup (omit to only store the number) |
+| `CRON_SECRET` | Authorizes `/api/cron/purge-pii` (Vercel Cron Bearer); see `vercel.json` |
 
 ### Ryan — approve the first firms
 
 1. Set `PARTNER_ADMIN_SECRET` (and/or `PARTNER_ADMIN_EMAILS=you@…`) on Vercel.
-2. Run migration `0003_firm_verification` (`npm run db:migrate` or `db:push`).
+2. Run migrations through `0004_purge_rate_limits` (`npm run db:migrate` or `db:push`).
 3. Open `/admin/firms`, unlock with the secret (or sign in with an allowlisted email).
 4. Click **Approve** on a pending firm — they get an email and can then subscribe / invite seats / browse leads.
 5. Optional: set `COMPANIES_HOUSE_API_KEY` later for live company-name hints on apply; without it we only store the CH number.
+6. Set `CRON_SECRET` so Vercel Cron can call `/api/cron/purge-pii` (see `vercel.json`).
 
 ### Ryan — Vercel setup notes
 
@@ -145,7 +147,7 @@ See `.env.example` for the full list. On Vercel (Production + Preview):
 7. **Partner admin:** set `PARTNER_ADMIN_SECRET` and/or `PARTNER_ADMIN_EMAILS` so you can approve firms at `/admin/firms`.
 8. **Seed a partner (dev only):** `SEED_FIRM_EMAIL=… SEED_FORCE_ACTIVE=1 npm run db:seed` seeds an **already approved** firm for local testing.
 
-Privacy rule: partners never see buyer email/phone until the buyer approves that firm in `/inbox`. Contact fields are encrypted at rest; plaintext is decrypted only on the server for approval emails, approved partner views, and the buyer’s own DSAR Excel ZIP export (`/account/data` → `my-data-YYYY-MM-DD.zip` with separate spreadsheets). Erasure marks leads for purge and emails confirmation; billing/legal retention exceptions are documented on `/gdpr`.
+Privacy rule: partners never see buyer email/phone until the buyer approves that firm in `/inbox`. Contact fields are encrypted at rest; plaintext is decrypted only on the server for approval emails, approved partner views, and the buyer’s own DSAR Excel ZIP export (`/account/data` → `my-data-YYYY-MM-DD.zip` with separate spreadsheets). Erasure marks leads for purge and emails confirmation; `vercel.json` cron `/api/cron/purge-pii` (needs `CRON_SECRET`) scrubs encrypted contact fields after the schedule window. Daily abuse soft-caps apply to partner apply, lead listing, magic-link sends, and firm contact requests. Billing/legal retention exceptions are documented on `/gdpr`.
 
 Legacy `LEAD_PARTNERS_JSON` / Formspree open-forward paths are no longer the primary delivery — marketplace approve/decline replaces them.
 

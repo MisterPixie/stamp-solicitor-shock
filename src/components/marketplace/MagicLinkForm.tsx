@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition, type FormEvent } from "react";
-import { signIn } from "next-auth/react";
 
 export function MagicLinkForm({
   callbackUrl,
@@ -22,13 +21,19 @@ export function MagicLinkForm({
     setError("");
     startTransition(async () => {
       try {
-        const res = await signIn("resend", {
-          email,
-          callbackUrl,
-          redirect: false,
+        const res = await fetch("/api/auth/magic-link", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, callbackUrl }),
         });
-        if (res?.error) {
-          setError("Couldn’t send the magic link. Check the email and try again.");
+        const data = (await res.json().catch(() => ({}))) as {
+          error?: string;
+        };
+        if (!res.ok) {
+          setError(
+            data.error ||
+              "Couldn’t send the magic link. Check the email and try again.",
+          );
           return;
         }
         setSent(true);
@@ -43,8 +48,8 @@ export function MagicLinkForm({
       <div className="portal-card" role="status">
         <h1 className="portal-title">Check your email</h1>
         <p className="portal-copy">
-          We sent a magic link to <strong>{email}</strong>. It expires in 24
-          hours — no password needed.
+          We sent a magic link to <strong>{email}</strong>. It expires in 15
+          minutes — no password needed.
         </p>
       </div>
     );
