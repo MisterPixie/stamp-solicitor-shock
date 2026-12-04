@@ -43,6 +43,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.4,
     },
     {
+      url: `${SITE_URL}${LEGAL_PATHS.gdpr}`,
+      lastModified,
+      changeFrequency: "yearly",
+      priority: 0.4,
+    },
+    {
       url: `${SITE_URL}${LEGAL_PATHS.acceptableUse}`,
       lastModified,
       changeFrequency: "yearly",

@@ -7,3 +7,4 @@ export {
 } from "./auth";
 export { firms, firmMembers } from "./firms";
 export { leads, contactRequests } from "./leads";
+export { dataSubjectRequests } from "./gdpr";

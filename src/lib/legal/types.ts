@@ -15,7 +15,7 @@ export type LegalSection = {
   blocks: LegalBlock[];
 };
 
-export type LegalDocId = "terms" | "privacy" | "acceptable-use";
+export type LegalDocId = "terms" | "privacy" | "gdpr" | "acceptable-use";
 
 export type LegalDocumentMeta = {
   id: LegalDocId;

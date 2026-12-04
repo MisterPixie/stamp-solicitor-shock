@@ -97,8 +97,11 @@ Sample-data previews so you can see the marketplace without env vars:
 | --- | --- |
 | `/` | Calculator + anonymised lead CTA |
 | `/demo/inbox` | Buyer contact-request inbox (approve / decline) |
+| `/demo/account/data` | Buyer DSAR preview (download / request deletion UI) |
 | `/demo/partner` | Partner anonymised leads browse |
 | `/demo/partner/billing` | Billing, seats, and invite members |
+| `/gdpr` | UK GDPR & data rights policy (draft) |
+| `/account/data` | Authenticated buyer: download JSON / request erasure |
 
 `noindex` on the demo routes. Actions that hit APIs will fail until real env is wired.
 
@@ -126,7 +129,7 @@ See `.env.example` for the full list. On Vercel (Production + Preview):
 6. **Stripe:** create Product “Firm plan” (£79/mo) and “Extra seat” (£29/mo); paste Price IDs. Webhook → `/api/stripe/webhook` for `checkout.session.completed` + `customer.subscription.*`.
 7. **Seed a partner:** `SEED_FIRM_EMAIL=… SEED_FORCE_ACTIVE=1 npm run db:seed` (or subscribe via Billing UI).
 
-Privacy rule: partners never see buyer email/phone until the buyer approves that firm in `/inbox`. Contact fields are encrypted at rest; plaintext is decrypted only on the server for approval emails and approved partner views.
+Privacy rule: partners never see buyer email/phone until the buyer approves that firm in `/inbox`. Contact fields are encrypted at rest; plaintext is decrypted only on the server for approval emails, approved partner views, and the buyer’s own DSAR JSON export (`/account/data`). Erasure marks leads for purge and emails confirmation; billing/legal retention exceptions are documented on `/gdpr`.
 
 Legacy `LEAD_PARTNERS_JSON` / Formspree open-forward paths are no longer the primary delivery — marketplace approve/decline replaces them.
 

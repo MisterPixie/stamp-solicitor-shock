@@ -2,10 +2,10 @@ import { redirect } from "next/navigation";
 import { auth } from "./config";
 import { getFirmForUser } from "@/lib/billing/subscription";
 
-export async function requireBuyerSession() {
+export async function requireBuyerSession(callbackUrl = "/inbox") {
   const session = await auth();
   if (!session?.user?.email) {
-    redirect("/login?callbackUrl=/inbox");
+    redirect(`/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
   }
   return session;
 }

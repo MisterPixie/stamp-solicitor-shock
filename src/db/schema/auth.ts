@@ -19,6 +19,8 @@ export const users = pgTable("user", {
   image: text("image"),
   /** buyer = homebuyer inbox; partner = firm seat */
   role: text("role").$type<"buyer" | "partner">().notNull().default("buyer"),
+  /** Buyer erasure request — account access may remain until purge completes. */
+  deletionRequestedAt: timestamp("deletionRequestedAt", { mode: "date" }),
 });
 
 export const accounts = pgTable(

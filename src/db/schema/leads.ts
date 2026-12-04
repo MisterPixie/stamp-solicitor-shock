@@ -47,6 +47,16 @@ export const leads = pgTable(
       .$type<"open" | "closed">()
       .notNull()
       .default("open"),
+    /** Set when the buyer requests erasure — lead closed + queued for purge. */
+    deletionRequestedAt: timestamp("deletionRequestedAt", { mode: "date" }),
+    /**
+     * scheduled = awaiting purge window; purged = contact PII scrubbed.
+     * Billing / dispute copies may outlive this flag (see GDPR policy).
+     */
+    deletionStatus: text("deletionStatus")
+      .$type<"none" | "scheduled" | "purged">()
+      .notNull()
+      .default("none"),
     createdAt: timestamp("createdAt", { mode: "date" }).notNull().defaultNow(),
   },
   (t) => [index("lead_buyer_email_hash_idx").on(t.buyerEmailHash)],

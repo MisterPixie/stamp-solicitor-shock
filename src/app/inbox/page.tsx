@@ -19,6 +19,7 @@ export default async function InboxPage() {
       email={session.user.email}
       nav={[
         { href: "/inbox", label: "Contact requests" },
+        { href: "/account/data", label: "Your data" },
         { href: "/", label: "Calculator" },
       ]}
     >
