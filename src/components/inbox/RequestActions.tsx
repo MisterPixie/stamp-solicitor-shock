@@ -42,7 +42,7 @@ export function RequestActions({
     <div className="request-actions">
       <button
         type="button"
-        className="btn primary"
+        className="btn primary compact"
         disabled={pending}
         onClick={() => act("approve")}
       >
@@ -50,7 +50,7 @@ export function RequestActions({
       </button>
       <button
         type="button"
-        className="btn ghost"
+        className="btn ghost compact"
         disabled={pending}
         onClick={() => act("decline")}
       >

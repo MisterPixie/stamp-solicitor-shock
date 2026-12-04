@@ -1,6 +1,5 @@
 import { DemoPortalShell } from "@/components/marketplace/DemoPortalShell";
-import { RequestActions } from "@/components/inbox/RequestActions";
-import { priceBandLabel } from "@/lib/marketplace/anonymise";
+import { BuyerInboxList } from "@/components/inbox/BuyerInboxList";
 import {
   DEMO_BUYER_EMAIL,
   demoInboxItems,
@@ -30,33 +29,7 @@ export default function DemoInboxPage() {
         </p>
       </header>
 
-      <div className="inbox-list">
-        {demoInboxItems.map(({ lead, requests }) => (
-          <section key={lead.id} className="inbox-lead">
-            <div className="inbox-lead-meta">
-              <h2>{lead.postcode}</h2>
-              <p>
-                {priceBandLabel(lead.priceBand)} · {lead.interest} ·{" "}
-                {lead.createdAt.toLocaleDateString("en-GB")}
-              </p>
-            </div>
-            <ul className="request-list">
-              {requests.map((r) => (
-                <li key={r.id} className="request-row">
-                  <div>
-                    <strong>{r.firmName}</strong>
-                    <span className="muted"> · {r.firmKind}</span>
-                    {r.message ? (
-                      <p className="request-msg">{r.message}</p>
-                    ) : null}
-                  </div>
-                  <RequestActions requestId={r.id} status={r.status} />
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+      <BuyerInboxList items={demoInboxItems} />
     </DemoPortalShell>
   );
 }
