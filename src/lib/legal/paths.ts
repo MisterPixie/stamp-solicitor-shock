@@ -3,6 +3,7 @@ import type { LegalDocId } from "./types";
 export const LEGAL_PATHS = {
   terms: "/terms",
   privacy: "/privacy",
+  gdpr: "/gdpr",
   acceptableUse: "/acceptable-use",
 } as const;
 
@@ -23,6 +24,12 @@ export const LEGAL_NAV: {
     href: LEGAL_PATHS.privacy,
     label: "Privacy Policy",
     shortLabel: "Privacy",
+  },
+  {
+    id: "gdpr",
+    href: LEGAL_PATHS.gdpr,
+    label: "GDPR & Data Rights",
+    shortLabel: "GDPR",
   },
   {
     id: "acceptable-use",

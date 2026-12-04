@@ -220,7 +220,14 @@ export const PRIVACY_DOC: LegalDocumentMeta = {
           ["Complain to the Information Commissioner’s Office (ICO) at ico.org.uk."],
         ),
         p(
-          "To exercise rights, email ",
+          "Buyers can use self-serve tools at ",
+          link("/account/data", "Your data"),
+          " (download JSON export; request deletion). Full UK GDPR rights detail: ",
+          link(LEGAL_PATHS.gdpr, "GDPR & Data Rights"),
+          ".",
+        ),
+        p(
+          "You can also email ",
           c.privacyEmail,
           ". We may need to verify your identity. We aim to respond within one month.",
         ),
@@ -245,7 +252,9 @@ export const PRIVACY_DOC: LegalDocumentMeta = {
         p(
           "Related documents: ",
           link(LEGAL_PATHS.terms, "Terms of Service"),
-          " and ",
+          ", ",
+          link(LEGAL_PATHS.gdpr, "GDPR & Data Rights"),
+          ", and ",
           link(LEGAL_PATHS.acceptableUse, "Acceptable Use Policy"),
           ".",
         ),

@@ -115,6 +115,35 @@ export async function sendPartnerSeatInvite(opts: {
   });
 }
 
+export async function sendBuyerErasureConfirmation(opts: {
+  to: string;
+  leadsMarked: number;
+  purgeAfterDays: number;
+}) {
+  const base = appBaseUrl();
+  await sendEmail({
+    to: opts.to,
+    subject: "We received your data deletion request",
+    text: [
+      "Hi,",
+      "",
+      "We have received your request to delete personal data held by Stamp + Solicitor Shock.",
+      "",
+      `Marketplace leads marked for deletion: ${opts.leadsMarked}.`,
+      `We aim to complete purge of marketplace contact data within about ${opts.purgeAfterDays} days.`,
+      "",
+      "Some records may be retained where the law requires it (for example billing/tax records for partner firms, or limited dispute / security logs). Details are in our GDPR / data rights policy.",
+      "",
+      `Policy: ${base}/gdpr`,
+      `Your data rights page: ${base}/login?callbackUrl=/account/data`,
+      "",
+      "If you did not make this request, contact us immediately via the privacy email on that page.",
+      "",
+      "— Stamp + Solicitor Shock",
+    ].join("\n"),
+  });
+}
+
 export async function sendPartnerApprovalNotice(opts: {
   firmId: string;
   firmName: string;

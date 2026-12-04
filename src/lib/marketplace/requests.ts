@@ -4,9 +4,9 @@ import { requireActiveFirm } from "@/lib/billing/subscription";
 import {
   blindIndexEmail,
   decryptLeadContact,
-  emailMatchesBlindIndex,
   isPiiEncryptionConfigured,
 } from "@/lib/crypto";
+import { buyerOwnsLead } from "@/lib/gdpr/ownership";
 import {
   sendBuyerContactRequestNotice,
   sendPartnerApprovalNotice,
@@ -200,25 +200,4 @@ export async function resolveContactRequest(opts: {
   }
 
   return { ok: true as const, status: opts.decision };
-}
-
-function buyerOwnsLead(
-  lead: {
-    buyerUserId: string | null;
-    buyerEmail: string;
-    buyerEmailHash: string | null;
-  },
-  opts: { userId?: string | null; email: string },
-): boolean {
-  if (opts.userId && lead.buyerUserId && lead.buyerUserId === opts.userId) {
-    return true;
-  }
-  if (
-    isPiiEncryptionConfigured() &&
-    emailMatchesBlindIndex(opts.email, lead.buyerEmailHash)
-  ) {
-    return true;
-  }
-  // Legacy plaintext rows (pre-encryption)
-  return lead.buyerEmail.trim().toLowerCase() === opts.email;
 }

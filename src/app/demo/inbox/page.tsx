@@ -15,6 +15,7 @@ export default function DemoInboxPage() {
       email={DEMO_BUYER_EMAIL}
       nav={[
         { href: "/demo/inbox", label: "Contact requests" },
+        { href: "/demo/account/data", label: "Your data" },
         { href: "/", label: "Calculator" },
       ]}
     >
