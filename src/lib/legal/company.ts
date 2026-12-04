@@ -1,34 +1,55 @@
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 
+function envOr(key: string, fallback: string): string {
+  const value = process.env[key]?.trim();
+  return value || fallback;
+}
+
 /**
- * Operator / contact details for legal pages.
- * Bracketed PLACEHOLDER values are deliberately unfinished — replace before
- * commercial reliance, and have a solicitor review the policies.
+ * Operator / contact details for legal pages, footers, and related copy.
+ *
+ * Override via env (see `.env.example`) so Ryan can set real entity details
+ * without another code change:
+ * - LEGAL_ENTITY_NAME
+ * - LEGAL_ADDRESS
+ * - LEGAL_CONTACT_EMAIL
+ *
+ * Contact falls back to LEAD_NOTIFY_EMAIL when LEGAL_CONTACT_EMAIL is unset.
+ * Have a solicitor review the policies before commercial reliance.
  */
+const contactEmail = envOr(
+  "LEGAL_CONTACT_EMAIL",
+  envOr("LEAD_NOTIFY_EMAIL", "ryan@example.com"),
+);
+
 export const LEGAL_COMPANY = {
   productName: SITE_NAME,
   /** Trading / brand name shown to users. */
   tradingAs: SITE_NAME,
   /**
-   * [PLACEHOLDER] Operating entity pending formal company registration details.
-   * Working reference: MisterPixie (Ryan’s project).
+   * Legal / operating entity. Interim default until incorporation details land.
    */
-  operatorName: "[PLACEHOLDER] MisterPixie",
+  operatorName: envOr(
+    "LEGAL_ENTITY_NAME",
+    "Cash Before Keys (trading name pending)",
+  ),
   /**
-   * [PLACEHOLDER] Registered office / service address — unknown at draft time.
+   * Registered office / service address.
    */
-  registeredAddress:
-    "[PLACEHOLDER] Registered office address to be confirmed — United Kingdom",
+  registeredAddress: envOr(
+    "LEGAL_ADDRESS",
+    "United Kingdom — registered office address pending",
+  ),
   /**
-   * [PLACEHOLDER] Company number if/when incorporated.
+   * Company number if/when incorporated (optional env).
    */
-  companyNumber: "[PLACEHOLDER] Company number TBD",
+  companyNumber: envOr("LEGAL_COMPANY_NUMBER", "Company number pending"),
   siteUrl: SITE_URL,
   /** Primary contact for privacy / legal / data requests. */
-  contactEmail: "[PLACEHOLDER] legal@misterpixie.example",
-  privacyEmail: "[PLACEHOLDER] privacy@misterpixie.example",
+  contactEmail,
+  privacyEmail: contactEmail,
   /** Human contact noted in product ops. */
-  projectContact: `Ryan (${SITE_NAME} / MisterPixie project)`,
+  projectContact: `Ryan (${SITE_NAME})`,
   jurisdiction: "England and Wales",
   governingLaw: "the laws of England and Wales",
 } as const;

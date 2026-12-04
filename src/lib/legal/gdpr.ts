@@ -28,7 +28,7 @@ export const GDPR_DOC: LegalDocumentMeta = {
           " — a UK stamp-duty calculator with an anonymised conveyancer / solicitor lead marketplace.",
         ),
         callout(
-          "Draft with PLACEHOLDER company details. Not a substitute for solicitor-reviewed advice. Have a qualified lawyer review before commercial reliance.",
+          "Draft — company details are env-configurable (LEGAL_ENTITY_NAME / LEGAL_ADDRESS / LEGAL_CONTACT_EMAIL). Not a substitute for solicitor-reviewed advice. Have a qualified lawyer review before commercial reliance.",
         ),
         p(
           "Operator: ",
