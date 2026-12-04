@@ -3,6 +3,10 @@ import Resend from "next-auth/providers/resend";
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import { getDb, users, accounts, sessions, verificationTokens } from "@/db";
 import { eq } from "drizzle-orm";
+import {
+  MAGIC_LINK_MAX_AGE_SECONDS,
+  sendMagicLinkVerificationRequest,
+} from "@/lib/email/magic-link";
 import { SITE_NAME } from "@/lib/site";
 
 declare module "next-auth" {
@@ -24,9 +28,6 @@ const hasDatabase = Boolean(process.env.DATABASE_URL);
 const secureCookies =
   process.env.NODE_ENV === "production" ||
   Boolean(process.env.AUTH_URL?.startsWith("https://"));
-
-/** Magic-link lifetime — short TTL; Auth.js stores SHA-256(token+secret), not the raw token. */
-const MAGIC_LINK_MAX_AGE_SECONDS = 15 * 60;
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...(hasDatabase
@@ -57,6 +58,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         process.env.AUTH_EMAIL_FROM ||
         `${SITE_NAME} <onboarding@resend.dev>`,
       maxAge: MAGIC_LINK_MAX_AGE_SECONDS,
+      sendVerificationRequest: sendMagicLinkVerificationRequest,
     }),
   ],
   pages: {
