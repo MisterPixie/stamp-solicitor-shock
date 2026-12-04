@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:tax": "npx tsx src/lib/tax.test.ts"
+    "test:tax": "npx tsx src/lib/tax.test.ts",
+    "test:scenario": "npx tsx src/lib/scenario/encode.test.ts",
+    "test": "npm run test:tax && npm run test:scenario"
   },
   "dependencies": {
     "next": "16.5.0",

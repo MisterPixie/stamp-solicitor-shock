@@ -7,7 +7,8 @@ Built with **Next.js (App Router)** · Deployed on **Vercel** · Design patterns
 ## Code layout (SOLID-ish)
 
 - `src/lib/tax/` — tax domain: types, rates, regimes, purchase estimate, staircasing (barrel: `@/lib/tax`)
-- `src/components/calculator/` — UI: inputs, buying/staircasing forms, results, summary helpers; thin shell in `Calculator.tsx`
+- `src/lib/scenario/` — share/compare: encode-decode URL payloads, scenario totals, A/B variants
+- `src/components/calculator/` — UI: inputs, buying/staircasing forms, results, compare panel, share controls
 - `src/components/Calculator.tsx` — public re-export for the page
 
 ## Features
@@ -17,7 +18,9 @@ Built with **Next.js (App Router)** · Deployed on **Vercel** · Design patterns
 - Optional England & NI **non-UK resident +2%** surcharge
 - SDLT / LBTT / LTT estimates (incl. additional-property / ADS / higher rates)
 - Editable solicitor, searches, survey (L2/L3), mortgage fees (optional roll-in), removals, furniture
-- Live day-one cash total + shareable / printable summary + soft mailto CTA
+- Live day-one cash total + printable summary + soft mailto CTA
+- **Scenario compare:** side-by-side A/B deals (e.g. SO stages vs MV election, or two staircase steps)
+- **Shareable URL:** inputs encoded in `?s=` (no account) — Copy link restores the same scenario
 - Mobile-first single page; estimates only (not tax or legal advice)
 
 ## Shared ownership assumptions (MVP)

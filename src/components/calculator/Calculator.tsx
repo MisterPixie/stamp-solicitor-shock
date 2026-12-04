@@ -15,16 +15,30 @@ import {
   sharePrice,
 } from "@/lib/tax";
 import { COPY, DEFAULTS } from "@/lib/defaults";
+import {
+  createCompareVariant,
+  computeScenarioTotals,
+  type ScenarioState,
+  type SharePayload,
+} from "@/lib/scenario";
 import { BUYERS, FLOWS, NATIONS } from "./constants";
 import { BuyingForm } from "./BuyingForm";
 import { buildBuyingSummary, buildStairSummary } from "./buildSummary";
+import { ComparePanel } from "./ComparePanel";
 import { formatPct } from "./formatters";
 import { Field } from "./Field";
 import { ResultsPanel } from "./ResultsPanel";
+import {
+  applyScenario,
+  collectScenario,
+  type ScenarioSetters,
+} from "./scenarioBridge";
 import { Segmented } from "./Segmented";
+import { ShareControls } from "./ShareControls";
 import { StaircasingForm } from "./StaircasingForm";
 import { SummaryCta } from "./SummaryCta";
 import type { FlowMode, SurveyType } from "./types";
+import { useShareUrl } from "./useShareUrl";
 
 export default function Calculator() {
   const [flow, setFlow] = useState<FlowMode>("buying");
@@ -75,6 +89,126 @@ export default function Calculator() {
   const [leadName, setLeadName] = useState("");
   const [leadEmail, setLeadEmail] = useState("");
   const [copied, setCopied] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
+
+  const [compareOpen, setCompareOpen] = useState(false);
+  const [scenarioB, setScenarioB] = useState<ScenarioState | null>(null);
+
+  const setters: ScenarioSetters = {
+    setFlow,
+    setPrice,
+    setNation,
+    setBuyerType,
+    setPurchaseType,
+    setSharePct,
+    setSharedMethod,
+    setNonUkResident,
+    setDepositPct,
+    setSolicitor,
+    setSearches,
+    setSurveyType,
+    setMortgageFees,
+    setRollMortgage,
+    setRemovals,
+    setFurnitureOn,
+    setFurniture,
+    setCurrentShare,
+    setTargetShare,
+    setPriorElection,
+    setPriorPaidOverride,
+    setPriorPaid,
+    setLandlord,
+    setStairSolicitor,
+    setStairValuation,
+    setStairHaAdmin,
+    setStairMortgage,
+    setRollStairMortgage,
+    setShowProjection,
+    setStepSize,
+  };
+
+  const scenarioA = useMemo(
+    () =>
+      collectScenario({
+        flow,
+        price,
+        nation,
+        buyerType,
+        purchaseType,
+        sharePct,
+        sharedMethod,
+        nonUkResident,
+        depositPct,
+        solicitor,
+        searches,
+        surveyType,
+        mortgageFees,
+        rollMortgage,
+        removals,
+        furnitureOn,
+        furniture,
+        currentShare,
+        targetShare,
+        priorElection,
+        priorPaidOverride,
+        priorPaid,
+        landlord,
+        stairSolicitor,
+        stairValuation,
+        stairHaAdmin,
+        stairMortgage,
+        rollStairMortgage,
+        showProjection,
+        stepSize,
+      }),
+    [
+      flow,
+      price,
+      nation,
+      buyerType,
+      purchaseType,
+      sharePct,
+      sharedMethod,
+      nonUkResident,
+      depositPct,
+      solicitor,
+      searches,
+      surveyType,
+      mortgageFees,
+      rollMortgage,
+      removals,
+      furnitureOn,
+      furniture,
+      currentShare,
+      targetShare,
+      priorElection,
+      priorPaidOverride,
+      priorPaid,
+      landlord,
+      stairSolicitor,
+      stairValuation,
+      stairHaAdmin,
+      stairMortgage,
+      rollStairMortgage,
+      showProjection,
+      stepSize,
+    ],
+  );
+
+  function hydrateFromShare(payload: SharePayload) {
+    applyScenario(payload.a, setters);
+    if (payload.b) {
+      setScenarioB(payload.b);
+      setCompareOpen(true);
+    }
+  }
+
+  const { shareUrl } = useShareUrl(
+    scenarioA,
+    scenarioB,
+    compareOpen,
+    hydrateFromShare,
+  );
 
   const deferredPrice = useDeferredValue(price);
   const isStair = flow === "staircasing";
@@ -282,7 +416,7 @@ export default function Calculator() {
       ? "Stamp + Solicitor Shock staircasing estimate"
       : "Stamp + Solicitor Shock estimate",
   )}&body=${encodeURIComponent(
-    `${leadName ? `From: ${leadName}\n` : ""}${leadEmail ? `Email: ${leadEmail}\n\n` : ""}${summaryText}\n\n${COPY.cta}`,
+    `${leadName ? `From: ${leadName}\n` : ""}${leadEmail ? `Email: ${leadEmail}\n\n` : ""}${summaryText}\n\nShare: ${shareUrl}\n\n${COPY.cta}`,
   )}`;
 
   async function copySummary() {
@@ -294,6 +428,36 @@ export default function Calculator() {
       window.prompt("Copy summary:", summaryText);
     }
   }
+
+  async function copyLink() {
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setLinkCopied(true);
+      setTimeout(() => setLinkCopied(false), 2000);
+    } catch {
+      window.prompt("Copy link:", shareUrl);
+    }
+  }
+
+  function openCompare(next: boolean) {
+    if (next) {
+      setScenarioB((prev) => prev ?? createCompareVariant(scenarioA));
+      setCompareOpen(true);
+      return;
+    }
+    setCompareOpen(false);
+  }
+
+  function resetScenarioB() {
+    setScenarioB(createCompareVariant(scenarioA));
+  }
+
+  const activeB = scenarioB ?? createCompareVariant(scenarioA);
+  const totalsA = useMemo(
+    () => computeScenarioTotals(scenarioA),
+    [scenarioA],
+  );
+  const totalsB = useMemo(() => computeScenarioTotals(activeB), [activeB]);
 
   const chips = (
     isStair
@@ -472,6 +636,26 @@ export default function Calculator() {
               equityPrice={equityPrice}
             />
           )}
+
+          <ComparePanel
+            open={compareOpen}
+            onToggle={openCompare}
+            flow={flow}
+            totalsA={totalsA}
+            totalsB={totalsB}
+            scenarioB={activeB}
+            onChangeB={setScenarioB}
+            onResetB={resetScenarioB}
+            onLoadAIntoForm={() => applyScenario(scenarioA, setters)}
+            onLoadBIntoForm={() => applyScenario(activeB, setters)}
+          />
+
+          <ShareControls
+            shareUrl={shareUrl}
+            linkCopied={linkCopied}
+            onCopyLink={copyLink}
+          />
+
           <SummaryCta
             mailto={mailto}
             leadName={leadName}

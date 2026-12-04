@@ -129,14 +129,11 @@ export function estimateStaircasingTax(
     return empty(amount, regime, note);
   }
 
-  let amount = staircasingBuyerRates(stepPremium, nation, buyerType);
-  let regime = `${landTaxLabel(nation)} · staircasing (premium estimate)`;
-  let note =
-    "Scotland/Wales staircasing estimated on this step’s premium only — confirm linked-transaction rules with your solicitor. Historic tax and rent NPV out of scope.";
-
-  if (nonUkResident) {
-    note = `${note} Non-UK resident surcharge is England & NI only — not applied.`;
-  }
+  const amount = staircasingBuyerRates(stepPremium, nation, buyerType);
+  const regime = `${landTaxLabel(nation)} · staircasing (premium estimate)`;
+  const note = nonUkResident
+    ? "Scotland/Wales staircasing estimated on this step’s premium only — confirm linked-transaction rules with your solicitor. Historic tax and rent NPV out of scope. Non-UK resident surcharge is England & NI only — not applied."
+    : "Scotland/Wales staircasing estimated on this step’s premium only — confirm linked-transaction rules with your solicitor. Historic tax and rent NPV out of scope.";
 
   return empty(amount, regime, note);
 }
