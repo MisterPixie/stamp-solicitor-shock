@@ -888,8 +888,14 @@ a {
   position: fixed;
   z-index: 40;
   box-sizing: border-box;
-  width: min(17.5rem, calc(100vw - 1.5rem));
-  max-width: calc(100vw - 1.5rem);
+  /* 24px = 12px padding each side; JS also clamps to visualViewport */
+  width: min(17.5rem, calc(100vw - 24px));
+  max-width: min(17.5rem, calc(100vw - 24px));
+  max-height: min(100dvh - 24px, 100vh - 24px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding: 0.7rem 0.75rem 0.8rem;
   border-radius: 12px;
   background: #fff;
@@ -899,11 +905,12 @@ a {
   text-transform: none;
   letter-spacing: normal;
   font-weight: 400;
-  animation: tip-rise 0.16s ease both;
+  /* Opacity-only: transform animations shift the painted box past clamps */
+  animation: tip-fade 0.16s ease both;
 }
 
 .info-tip-panel--above {
-  animation-name: tip-drop;
+  animation-name: tip-fade;
 }
 
 .info-tip-panel-head {
@@ -946,25 +953,12 @@ a {
   color: var(--ink-soft);
 }
 
-@keyframes tip-rise {
+@keyframes tip-fade {
   from {
     opacity: 0;
-    transform: translateY(4px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes tip-drop {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
   }
 }
 
