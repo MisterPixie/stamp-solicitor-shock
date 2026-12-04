@@ -1,4 +1,5 @@
 import { LEGAL_COMPANY } from "./company";
+import { SITE_NAME } from "@/lib/site";
 import { LEGAL_PATHS } from "./paths";
 import {
   callout,
@@ -13,8 +14,7 @@ const c = LEGAL_COMPANY;
 export const GDPR_DOC: LegalDocumentMeta = {
   id: "gdpr",
   title: "GDPR & Data Rights",
-  summary:
-    "How Stamp + Solicitor Shock supports UK GDPR rights for marketplace buyers and partner firms — access, portability, erasure, retention exceptions, and how to use self-serve tools.",
+  summary: `How ${SITE_NAME} supports UK GDPR rights for marketplace buyers and partner firms — access, portability, erasure, retention exceptions, and how to use self-serve tools.`,
   path: LEGAL_PATHS.gdpr,
   effectiveDate: "4 December 2026",
   sections: [

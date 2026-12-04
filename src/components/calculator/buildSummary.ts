@@ -11,6 +11,7 @@ import type { Tenure } from "@/lib/purchase-pack";
 import { purchaseTypeLabel } from "@/lib/purchase-pack";
 import { COPY } from "@/lib/defaults";
 import { gbp } from "@/lib/format";
+import { SITE_NAME } from "@/lib/site";
 import { BUYERS, NATIONS } from "./constants";
 import { formatPct } from "./formatters";
 
@@ -86,7 +87,7 @@ export function buildBuyingSummary(args: {
       : `Purchase type: ${purchaseTypeLabel(purchaseType)} · ${tenure}`;
 
   return [
-    "Stamp + Solicitor Shock — day-one cash estimate",
+    `${SITE_NAME} — day-one cash estimate`,
     `Purchase: ${gbp(deferredPrice)} market value · ${NATIONS.find((n) => n.id === nation)?.label} · ${BUYERS.find((b) => b.id === buyerType)?.label}`,
     purchaseLine,
     replacingMainResidence && buyerType === "additional"
@@ -159,7 +160,7 @@ export function buildStairSummary(args: {
   } = args;
 
   return [
-    "Stamp + Solicitor Shock — staircasing estimate",
+    `${SITE_NAME} — staircasing estimate`,
     `Market value: ${gbp(deferredPrice)} · ${NATIONS.find((n) => n.id === nation)?.label}`,
     `Share: ${formatPct(currentShare) || 0}% → ${formatPct(targetShare) || 0}% (+${formatPct(stepPct) || 0}%)`,
     landlord ? `Landlord / HA: ${landlord}` : null,

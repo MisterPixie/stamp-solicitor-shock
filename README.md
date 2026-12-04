@@ -1,4 +1,4 @@
-# Stamp + Solicitor Shock
+# Cash Before Keys
 
 UK home-buying **day-one cash** calculator: stamp / land tax + solicitor stack + buffers, before you celebrate an offer.
 
@@ -117,6 +117,7 @@ See `.env.example` for the full list. On Vercel (Production + Preview):
 | --- | --- |
 | `DATABASE_URL` (+ optional `DATABASE_URL_UNPOOLED`) | Neon Postgres (pooled for app) |
 | `AUTH_SECRET` · `AUTH_URL` | Auth.js |
+| `NEXT_PUBLIC_APP_URL` | Public site URL (intent: `https://cashbeforekeys.co.uk`) |
 | `AUTH_RESEND_KEY` · `EMAIL_FROM` | Magic-link + notification email |
 | `PII_ENCRYPTION_KEY` · optional `PII_ENCRYPTION_KEY_PREVIOUS` | AES-256-GCM for lead name/email/phone/postcode (`openssl rand -base64 32`) |
 | `LEAD_NOTIFY_EMAIL` / `LEAD_TO_EMAIL` | Optional ops ping (attribution included; no partner PII) |
@@ -140,7 +141,7 @@ See `.env.example` for the full list. On Vercel (Production + Preview):
 
 1. **Neon:** Vercel → Project → Storage → create/connect Neon. Copy `DATABASE_URL` (and unpooled if offered).
 2. **Migrate:** `npm run db:push` (or `db:migrate`) against that URL.
-3. **Auth:** set `AUTH_SECRET` (`openssl rand -base64 32`), `AUTH_URL=https://stamp-solicitor-shock.vercel.app`.
+3. **Auth:** set `AUTH_SECRET` (`openssl rand -base64 32`), `AUTH_URL=https://cashbeforekeys.co.uk`.
 4. **PII encryption:** generate `PII_ENCRYPTION_KEY` with `openssl rand -base64 32` and set it on Production + Preview (server-only; never `NEXT_PUBLIC_`). Required before lead submit works.
 5. **Resend:** verify sending domain; set `AUTH_RESEND_KEY` + `EMAIL_FROM`.
 6. **Stripe:** create Product “Firm plan” (£79/mo) and “Extra seat” (£29/mo); paste Price IDs. Webhook → `/api/stripe/webhook` for `checkout.session.completed` + `customer.subscription.*`.
@@ -155,14 +156,14 @@ Legacy `LEAD_PARTNERS_JSON` / Formspree open-forward paths are no longer the pri
 
 | Path | Calculator deep link |
 | --- | --- |
-| [`/uk-stamp-duty-buying-costs`](https://stamp-solicitor-shock.vercel.app/uk-stamp-duty-buying-costs) | Home calculator |
-| [`/uk-shared-ownership-stamp-duty-costs`](https://stamp-solicitor-shock.vercel.app/uk-shared-ownership-stamp-duty-costs) | Shared-ownership buying mode (`?s=` payload) |
-| [`/uk-staircasing-costs`](https://stamp-solicitor-shock.vercel.app/uk-staircasing-costs) | Staircasing mode (`?s=` payload) |
+| [`/uk-stamp-duty-buying-costs`](https://cashbeforekeys.co.uk/uk-stamp-duty-buying-costs) | Home calculator |
+| [`/uk-shared-ownership-stamp-duty-costs`](https://cashbeforekeys.co.uk/uk-shared-ownership-stamp-duty-costs) | Shared-ownership buying mode (`?s=` payload) |
+| [`/uk-staircasing-costs`](https://cashbeforekeys.co.uk/uk-staircasing-costs) | Staircasing mode (`?s=` payload) |
 
-Sitemap: [`/sitemap.xml`](https://stamp-solicitor-shock.vercel.app/sitemap.xml)
+Sitemap: [`/sitemap.xml`](https://cashbeforekeys.co.uk/sitemap.xml)
 
 ## Deploy
 
 Push to GitHub and link the repo on Vercel (Next.js auto-detected), or `vercel --prod`.
 
-Live: https://stamp-solicitor-shock.vercel.app
+Live: https://cashbeforekeys.co.uk

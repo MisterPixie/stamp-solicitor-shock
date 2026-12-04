@@ -1,4 +1,5 @@
 import { LEGAL_COMPANY } from "./company";
+import { SITE_NAME } from "@/lib/site";
 import { LEGAL_PATHS } from "./paths";
 import {
   callout,
@@ -13,8 +14,7 @@ const c = LEGAL_COMPANY;
 export const ACCEPTABLE_USE_DOC: LegalDocumentMeta = {
   id: "acceptable-use",
   title: "Acceptable Use Policy",
-  summary:
-    "What you may and may not do on Stamp + Solicitor Shock — calculator, leads, magic links, and partner marketplace behaviour.",
+  summary: `What you may and may not do on ${SITE_NAME} — calculator, leads, magic links, and partner marketplace behaviour.`,
   path: LEGAL_PATHS.acceptableUse,
   effectiveDate: "4 December 2026",
   sections: [

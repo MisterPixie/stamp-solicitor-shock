@@ -2,6 +2,7 @@ import { Resend } from "resend";
 import { eq } from "drizzle-orm";
 import { getDb, firmMembers, users } from "@/db";
 import { appBaseUrl } from "@/lib/billing/stripe";
+import { SITE_NAME } from "@/lib/site";
 
 function resendClient() {
   const key = process.env.AUTH_RESEND_KEY || process.env.RESEND_API_KEY;
@@ -13,7 +14,7 @@ function fromAddress() {
   return (
     process.env.EMAIL_FROM ||
     process.env.AUTH_EMAIL_FROM ||
-    "Stamp + Solicitor Shock <onboarding@resend.dev>"
+    `${SITE_NAME} <onboarding@resend.dev>`
   );
 }
 
@@ -51,7 +52,7 @@ export async function sendBuyerLeadConfirmation(opts: {
   const first = opts.name.split(" ")[0] || "there";
   await sendEmail({
     to: opts.to,
-    subject: "Your quote request is in — Stamp + Solicitor Shock",
+    subject: `Your quote request is in — ${SITE_NAME}`,
     text: [
       `Hi ${first},`,
       "",
@@ -62,7 +63,7 @@ export async function sendBuyerLeadConfirmation(opts: {
       "",
       "We never share your email or phone until you approve a firm.",
       "",
-      "— Stamp + Solicitor Shock",
+      `— ${SITE_NAME}`,
     ].join("\n"),
   });
 }
@@ -85,7 +86,7 @@ export async function sendBuyerContactRequestNotice(opts: {
       "",
       `Approve or decline: ${base}/login?callbackUrl=/inbox`,
       "",
-      "— Stamp + Solicitor Shock",
+      `— ${SITE_NAME}`,
     ].join("\n"),
   });
 }
@@ -105,12 +106,12 @@ export async function sendPartnerSeatInvite(opts: {
     text: [
       `Hi,`,
       "",
-      `${fromLine} to join ${opts.firmName} on Stamp + Solicitor Shock.`,
+      `${fromLine} to join ${opts.firmName} on ${SITE_NAME}.`,
       "A firm seat has been assigned to this email.",
       "",
       `Sign in with a magic link: ${base}/partner/login`,
       "",
-      "— Stamp + Solicitor Shock",
+      `— ${SITE_NAME}`,
     ].join("\n"),
   });
 }
@@ -127,7 +128,7 @@ export async function sendBuyerErasureConfirmation(opts: {
     text: [
       "Hi,",
       "",
-      "We have received your request to delete personal data held by Stamp + Solicitor Shock.",
+      `We have received your request to delete personal data held by ${SITE_NAME}.`,
       "",
       `Marketplace leads marked for deletion: ${opts.leadsMarked}.`,
       `We aim to complete purge of marketplace contact data within about ${opts.purgeAfterDays} days.`,
@@ -139,7 +140,7 @@ export async function sendBuyerErasureConfirmation(opts: {
       "",
       "If you did not make this request, contact us immediately via the privacy email on that page.",
       "",
-      "— Stamp + Solicitor Shock",
+      `— ${SITE_NAME}`,
     ].join("\n"),
   });
 }
@@ -181,7 +182,7 @@ export async function sendFirmApplicationNotice(opts: {
       `Review / approve: ${base}/admin/firms`,
       `Firm id: ${opts.firmId}`,
       "",
-      "— Stamp + Solicitor Shock",
+      `— ${SITE_NAME}`,
     ]
       .filter((line) => line !== null)
       .join("\n"),
@@ -199,12 +200,12 @@ export async function sendFirmVerifiedNotice(opts: {
     text: [
       `Hi,`,
       "",
-      `${opts.firmName} has been verified on Stamp + Solicitor Shock.`,
+      `${opts.firmName} has been verified on ${SITE_NAME}.`,
       "You can now subscribe, invite seats, and browse anonymised leads.",
       "",
       `Open the partner portal: ${base}/partner/login`,
       "",
-      "— Stamp + Solicitor Shock",
+      `— ${SITE_NAME}`,
     ].join("\n"),
   });
 }
@@ -245,7 +246,7 @@ export async function sendPartnerApprovalNotice(opts: {
       "",
       `Lead: ${base}/partner/leads/${opts.leadId}`,
       "",
-      "— Stamp + Solicitor Shock",
+      `— ${SITE_NAME}`,
     ].join("\n"),
   });
 }

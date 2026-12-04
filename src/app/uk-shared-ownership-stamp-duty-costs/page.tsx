@@ -114,7 +114,7 @@ export default function UkSharedOwnershipStampDutyCostsPage() {
         </nav>
 
         <header className="seo-hero">
-          <p className="brand">Stamp + Solicitor Shock</p>
+          <p className="brand">{SITE_NAME}</p>
           <h1 className="seo-hero-title">
             Shared ownership stamp duty and the cash beside the share
           </h1>

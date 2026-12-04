@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import { SITE_NAME } from "@/lib/site";
 import type { SpreadsheetSection } from "./export-sections";
 
 /** Build a single .xlsx buffer for one logical DSAR section. */
@@ -6,7 +7,7 @@ export async function workbookBufferFromSection(
   section: SpreadsheetSection,
 ): Promise<Buffer> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Stamp + Solicitor Shock";
+  workbook.creator = SITE_NAME;
   workbook.created = new Date();
 
   const sheet = workbook.addWorksheet(section.sheetName, {

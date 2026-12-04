@@ -48,6 +48,7 @@ import { StaircasingForm } from "./StaircasingForm";
 import { SummaryCta } from "./SummaryCta";
 import type { FlowMode, SurveyType } from "./types";
 import { useShareUrl } from "./useShareUrl";
+import { SITE_NAME } from "@/lib/site";
 
 export default function Calculator() {
   const [flow, setFlow] = useState<FlowMode>("buying");
@@ -603,7 +604,7 @@ export default function Calculator() {
   return (
     <div className="calc-shell">
       <header className="hero">
-        <p className="brand">Stamp + Solicitor Shock</p>
+        <p className="brand">{SITE_NAME}</p>
         <h1 className="hero-line">
           {isStair
             ? "What buying the next share really costs — tax, valuation, and the HA fees."

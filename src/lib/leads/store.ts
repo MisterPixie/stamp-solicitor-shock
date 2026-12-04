@@ -1,6 +1,7 @@
 import { formatAttributionLines } from "./attribution";
 import type { LeadPayload, LeadStoreResult } from "./types";
 import { createMarketplaceLead } from "@/lib/marketplace/create-lead";
+import { SITE_NAME } from "@/lib/site";
 
 /**
  * Primary path: persist anonymised lead in Neon marketplace.
@@ -66,7 +67,7 @@ async function notifyOps(lead: LeadPayload, leadId: string) {
       from:
         process.env.EMAIL_FROM ||
         process.env.LEAD_FROM_EMAIL ||
-        "Stamp + Solicitor Shock <onboarding@resend.dev>",
+        `${SITE_NAME} <onboarding@resend.dev>`,
       to: [to],
       subject: `Marketplace lead ${leadId}: ${lead.postcode}`,
       text: [
