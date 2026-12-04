@@ -6,13 +6,34 @@
  * - Shared ownership “market value election”: tax on full market value; staircasing assumed settled.
  * - Scotland/Wales shared ownership: same stages vs full-MV pattern as England (estimate).
  * - Non-UK resident: England/NI +2% surcharge on the taxable consideration (not Scotland/Wales).
+ * - Right to Buy / Right to Acquire: tax on discounted consideration (price paid); eligibility
+ *   and discount caps not validated.
+ * - Auction: same tax bands as a standard purchase (deposit/pace handled outside the tax engine).
+ * - Replacing main residence: when toggled on an “additional” buyer, estimate uses next-home /
+ *   main rates with a reclaim/time-limit caveat.
  * - Company / trust / 6+ dwellings / linked purchases not modelled.
  */
 
 import { NON_RESIDENT_SURCHARGE } from "./rates";
 import { gbpNote, landTaxLabel, sharePrice } from "./helpers";
 import { englandBase, scotlandBase, walesBase } from "./regimes";
-import type { BuyerType, Nation, TaxInput, TaxResult } from "./types";
+import type { BuyerType, Nation, PurchaseType, TaxInput, TaxResult } from "./types";
+
+function isDiscountedScheme(purchaseType: PurchaseType): boolean {
+  return (
+    purchaseType === "right_to_buy" || purchaseType === "right_to_acquire"
+  );
+}
+
+function effectiveBuyerType(
+  buyerType: BuyerType,
+  replacingMainResidence: boolean,
+): BuyerType {
+  if (buyerType === "additional" && replacingMainResidence) {
+    return "next_home";
+  }
+  return buyerType;
+}
 
 export function estimateLandTax(
   marketValueOrInput: number | TaxInput,
@@ -37,19 +58,34 @@ export function estimateLandTax(
     sharePct = 40,
     sharedMethod = "stages",
     nonUkResident = false,
+    discountedPrice,
+    replacingMainResidence = false,
   } = input;
 
   const isShared = purchaseType === "shared_ownership";
+  const discounted = isDiscountedScheme(purchaseType);
   const premium = sharePrice(marketValue, sharePct);
-  const taxableConsideration =
-    isShared && sharedMethod === "stages" ? premium : marketValue;
+
+  let taxableConsideration: number;
+  if (isShared && sharedMethod === "stages") {
+    taxableConsideration = premium;
+  } else if (discounted) {
+    taxableConsideration = Math.max(
+      0,
+      Math.round(discountedPrice ?? marketValue),
+    );
+  } else {
+    taxableConsideration = marketValue;
+  }
+
+  const taxBuyer = effectiveBuyerType(buyerType, replacingMainResidence);
 
   const base =
     nation === "england_ni"
-      ? englandBase(taxableConsideration, buyerType, marketValue, isShared)
+      ? englandBase(taxableConsideration, taxBuyer, marketValue, isShared)
       : nation === "scotland"
-        ? scotlandBase(taxableConsideration, buyerType)
-        : walesBase(taxableConsideration, buyerType);
+        ? scotlandBase(taxableConsideration, taxBuyer)
+        : walesBase(taxableConsideration, taxBuyer);
 
   let amount = base.amount;
   let regime = base.regime;
@@ -63,6 +99,20 @@ export function estimateLandTax(
       regime = `${regime} · shared ownership (market value election)`;
       note = `${note} One-off tax on full market value; further staircasing usually attracts no more ${landTaxLabel(nation)}.`;
     }
+  } else if (purchaseType === "right_to_buy") {
+    regime = `${regime} · Right to Buy`;
+    note = `${note} Taxed on discounted consideration (${gbpNote(taxableConsideration)}); full MV ${gbpNote(marketValue)}. Discount eligibility not checked.`;
+  } else if (purchaseType === "right_to_acquire") {
+    regime = `${regime} · Right to Acquire`;
+    note = `${note} Taxed on discounted consideration (${gbpNote(taxableConsideration)}); full MV ${gbpNote(marketValue)}. Discount eligibility not checked.`;
+  } else if (purchaseType === "auction") {
+    regime = `${regime} · auction`;
+    note = `${note} Auction purchase uses the same residential bands; deposit timing is separate.`;
+  }
+
+  if (buyerType === "additional" && replacingMainResidence) {
+    regime = `${regime} · replacing main residence`;
+    note = `${note} Higher-rates relief applied for this estimate — reclaim/time limits apply.`;
   }
 
   if (nonUkResident && nation === "england_ni") {

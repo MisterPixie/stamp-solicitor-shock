@@ -33,6 +33,10 @@ export const COPY = {
     "Van, packing, storage, cleaning. Set a floor even if mates help for pizza.",
   furniture:
     "Curtains, fridge, beds. Optional; many first-buys underestimate it.",
+  auctionBuffer:
+    "Extra cash for auction pace — survey gaps, buildings insurance from exchange, and packing under pressure.",
+  helpToBuy:
+    "Equity loan still owed (Homes England or equivalent). A cash note only — not a full redemption or interest calc.",
   dayOne:
     "Deposit + the stack above − anything rolled into the mortgage. This is the number that shocks people.",
   stairCash:

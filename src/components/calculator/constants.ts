@@ -1,4 +1,5 @@
-import type { BuyerType, Nation, PurchaseType, SharedTaxMethod } from "@/lib/tax";
+import type { BuyerType, Nation, SharedTaxMethod } from "@/lib/tax";
+import { PURCHASE_TYPE_META, TENURE_OPTIONS } from "@/lib/purchase-pack";
 import type { FlowMode } from "./types";
 
 export const NATIONS: { id: Nation; label: string; short: string }[] = [
@@ -18,10 +19,13 @@ export const STAIR_BUYERS: { id: BuyerType; label: string }[] = [
   { id: "additional", label: "Additional" },
 ];
 
-export const PURCHASE_TYPES: { id: PurchaseType; label: string }[] = [
-  { id: "standard", label: "Standard" },
-  { id: "shared_ownership", label: "Shared ownership" },
-];
+export const PURCHASE_TYPES = PURCHASE_TYPE_META.map((p) => ({
+  id: p.id,
+  label: p.label,
+  blurb: p.blurb,
+}));
+
+export { TENURE_OPTIONS };
 
 export const SHARED_METHODS: { id: SharedTaxMethod; label: string }[] = [
   { id: "stages", label: "Pay in stages" },

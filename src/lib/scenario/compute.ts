@@ -6,6 +6,11 @@ import {
 } from "@/lib/tax";
 import type { BuyerType } from "@/lib/tax";
 import { DEFAULTS } from "@/lib/defaults";
+import {
+  buildPackNotes,
+  purchaseTypeShort,
+  resolveEquityPrice,
+} from "@/lib/purchase-pack";
 import { BUYERS, NATIONS } from "@/components/calculator/constants";
 import type { ScenarioState, ScenarioTotals } from "./types";
 
@@ -26,6 +31,15 @@ function scenarioLabel(state: ScenarioState): string {
         : "stages";
     return `Shared ${state.sharePct}% · ${method}`;
   }
+  if (
+    state.purchaseType === "right_to_buy" ||
+    state.purchaseType === "right_to_acquire"
+  ) {
+    return `${purchaseTypeShort(state.purchaseType)} · discounted`;
+  }
+  if (state.purchaseType === "auction") {
+    return "Auction purchase";
+  }
   const buyer = BUYERS.find((b) => b.id === state.buyerType)?.label ?? "Buyer";
   return `Standard · ${buyer}`;
 }
@@ -33,9 +47,13 @@ function scenarioLabel(state: ScenarioState): string {
 export function computeScenarioTotals(state: ScenarioState): ScenarioTotals {
   const isStair = state.flow === "staircasing";
   const isShared = state.purchaseType === "shared_ownership";
-  const equityPrice = isShared
-    ? sharePrice(state.price, state.sharePct)
-    : state.price;
+  const equityPrice = resolveEquityPrice({
+    purchaseType: state.purchaseType,
+    marketValue: state.price,
+    sharePct: state.sharePct,
+    discountedPrice: state.discountedPrice,
+    sharePriceFn: sharePrice,
+  });
 
   if (isStair) {
     const stairBuyer: BuyerType =
@@ -86,11 +104,15 @@ export function computeScenarioTotals(state: ScenarioState): ScenarioTotals {
     sharePct: state.sharePct,
     sharedMethod: state.sharedMethod,
     nonUkResident: state.nonUkResident,
+    discountedPrice: state.discountedPrice,
+    replacingMainResidence: state.replacingMainResidence,
   });
   const deposit = Math.round((equityPrice * state.depositPct) / 100);
   const surveyCost = surveyCostOf(state.surveyType);
   const mortgageDue = state.rollMortgage ? 0 : state.mortgageFees;
   const furnitureCost = state.furnitureOn ? state.furniture : 0;
+  const auctionBuf =
+    state.purchaseType === "auction" ? state.auctionBuffer : 0;
   const fees =
     tax.amount +
     state.solicitor +
@@ -98,10 +120,23 @@ export function computeScenarioTotals(state: ScenarioState): ScenarioTotals {
     surveyCost +
     mortgageDue +
     state.removals +
-    furnitureCost;
+    furnitureCost +
+    auctionBuf;
   const dayOne = deposit + fees;
   const nationLabel = NATIONS.find((n) => n.id === state.nation)?.label;
   const buyerLabel = BUYERS.find((b) => b.id === state.buyerType)?.label;
+  const pack = buildPackNotes({
+    purchaseType: state.purchaseType,
+    tenure: state.tenure,
+    leaseYearsRemaining: state.leaseYearsRemaining,
+    groundRentAnnual: state.groundRentAnnual,
+    helpToBuyOn: state.helpToBuyOn,
+    helpToBuyResidual: state.helpToBuyResidual,
+    replacingMainResidence: state.replacingMainResidence,
+    buyerIsAdditional: state.buyerType === "additional",
+    marketValue: state.price,
+    discountedPrice: state.discountedPrice,
+  });
 
   return {
     label: scenarioLabel(state),
@@ -110,13 +145,16 @@ export function computeScenarioTotals(state: ScenarioState): ScenarioTotals {
     deposit,
     fees: fees - tax.amount,
     premium: 0,
-    note: tax.note,
+    note: [tax.note, ...pack.lines].filter(Boolean).join(" "),
     chips: [
       nationLabel,
       buyerLabel,
-      isShared ? `Shared ${state.sharePct}%` : "Standard",
+      isShared ? `Shared ${state.sharePct}%` : purchaseTypeShort(state.purchaseType),
       `${state.depositPct}% deposit`,
       landTaxLabel(state.nation),
+      ...pack.chips.filter(
+        (c) => c !== purchaseTypeShort(state.purchaseType) && c !== "Standard",
+      ),
     ].filter(Boolean) as string[],
   };
 }

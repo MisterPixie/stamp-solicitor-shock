@@ -209,6 +209,27 @@ export function ComparePanel({
                     />
                   </Field>
                 </>
+              ) : scenarioB.purchaseType === "right_to_buy" ||
+                scenarioB.purchaseType === "right_to_acquire" ? (
+                <Field label="Discounted price">
+                  <MoneyInput
+                    value={scenarioB.discountedPrice}
+                    onChange={(discountedPrice) =>
+                      onChangeB({ ...scenarioB, discountedPrice })
+                    }
+                    ariaLabel="Scenario B discounted price"
+                  />
+                </Field>
+              ) : scenarioB.purchaseType === "auction" ? (
+                <Field label="Auction buffer">
+                  <MoneyInput
+                    value={scenarioB.auctionBuffer}
+                    onChange={(auctionBuffer) =>
+                      onChangeB({ ...scenarioB, auctionBuffer })
+                    }
+                    ariaLabel="Scenario B auction buffer"
+                  />
+                </Field>
               ) : (
                 <Field label="Buyer type">
                   <Segmented

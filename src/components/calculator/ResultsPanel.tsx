@@ -29,7 +29,13 @@ type BuyingResults = Common & {
   deposit: number;
   depositPct: number;
   isShared: boolean;
+  isDiscounted: boolean;
+  isAuction: boolean;
   equityPrice: number;
+  auctionBuffer: number;
+  helpToBuyOn: boolean;
+  helpToBuyResidual: number;
+  packLines: string[];
 };
 
 type StairResults = Common & {
@@ -99,9 +105,21 @@ function BuyStack(props: BuyingResults) {
     deposit,
     depositPct,
     isShared,
+    isDiscounted,
+    isAuction,
     equityPrice,
+    auctionBuffer,
+    helpToBuyOn,
+    helpToBuyResidual,
+    packLines,
     dayOne,
   } = props;
+
+  const depositHelper = isShared
+    ? `share price (${gbp(equityPrice)})`
+    : isDiscounted
+      ? `discounted price (${gbp(equityPrice)})`
+      : "purchase price";
 
   return (
     <>
@@ -153,13 +171,20 @@ function BuyStack(props: BuyingResults) {
           info={FIELD_HELP.furniture}
         />
       ) : null}
+      {isAuction && auctionBuffer > 0 ? (
+        <StackRow
+          title="Auction buffer"
+          amount={auctionBuffer}
+          info={FIELD_HELP.auctionBuffer}
+        />
+      ) : null}
 
       <div className="stack-divider" />
 
       <StackRow
         title="Deposit"
         amount={deposit}
-        helper={`${depositPct}% of ${isShared ? `share price (${gbp(equityPrice)})` : "purchase price"}`}
+        helper={`${depositPct}% of ${depositHelper}`}
         info={FIELD_HELP.deposit}
       />
       <div className="stack-total">
@@ -167,6 +192,27 @@ function BuyStack(props: BuyingResults) {
         <strong>{gbp(dayOne)}</strong>
       </div>
       <p className="tax-note">{tax.note}</p>
+
+      {helpToBuyOn && helpToBuyResidual > 0 ? (
+        <StackRow
+          title="Help to Buy equity loan residual (note)"
+          amount={helpToBuyResidual}
+          helper={COPY.helpToBuy}
+          info={FIELD_HELP.helpToBuy}
+          muted
+        />
+      ) : null}
+
+      {packLines.length > 0 ? (
+        <div className="pack-notes">
+          <p className="pack-notes-title">Purchase-type notes</p>
+          <ul>
+            {packLines.map((line) => (
+              <li key={line.slice(0, 48)}>{line}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </>
   );
 }

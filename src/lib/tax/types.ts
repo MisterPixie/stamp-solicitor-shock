@@ -2,7 +2,12 @@
 
 export type Nation = "england_ni" | "scotland" | "wales";
 export type BuyerType = "first_time" | "next_home" | "additional";
-export type PurchaseType = "standard" | "shared_ownership";
+export type PurchaseType =
+  | "standard"
+  | "shared_ownership"
+  | "right_to_buy"
+  | "right_to_acquire"
+  | "auction";
 export type SharedTaxMethod = "stages" | "market_value_election";
 
 export type Band = { upTo: number | null; rate: number };
@@ -17,6 +22,16 @@ export type TaxInput = {
   sharedMethod?: SharedTaxMethod;
   /** England & NI only: +2% non-resident surcharge. */
   nonUkResident?: boolean;
+  /**
+   * Right to Buy / Right to Acquire: price actually paid after discount.
+   * Tax is estimated on this consideration when set.
+   */
+  discountedPrice?: number;
+  /**
+   * When buyerType is additional: treat as replacing main residence
+   * (estimate at next-home / main rates instead of higher rates).
+   */
+  replacingMainResidence?: boolean;
 };
 
 export type TaxResult = {

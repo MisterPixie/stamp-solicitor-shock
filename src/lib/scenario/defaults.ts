@@ -1,4 +1,5 @@
 import { DEFAULTS } from "@/lib/defaults";
+import { PACK_DEFAULTS } from "@/lib/purchase-pack";
 import type { ScenarioState } from "./types";
 
 export function createDefaultScenario(): ScenarioState {
@@ -20,6 +21,14 @@ export function createDefaultScenario(): ScenarioState {
     removals: DEFAULTS.removals,
     furnitureOn: false,
     furniture: DEFAULTS.furniture,
+    tenure: PACK_DEFAULTS.tenure,
+    leaseYearsRemaining: PACK_DEFAULTS.leaseYearsRemaining,
+    groundRentAnnual: PACK_DEFAULTS.groundRentAnnual,
+    discountedPrice: PACK_DEFAULTS.discountedPrice,
+    helpToBuyOn: PACK_DEFAULTS.helpToBuyOn,
+    helpToBuyResidual: PACK_DEFAULTS.helpToBuyResidual,
+    auctionBuffer: PACK_DEFAULTS.auctionBuffer,
+    replacingMainResidence: PACK_DEFAULTS.replacingMainResidence,
     currentShare: DEFAULTS.stairCurrentShare,
     targetShare: DEFAULTS.stairTargetShare,
     priorElection: false,
@@ -40,6 +49,8 @@ export function createDefaultScenario(): ScenarioState {
  * Meaningful B-side variant for compare:
  * - Shared ownership: flip stages ↔ market-value election
  * - Staircasing: compare a larger step (current + 2×stepSize, capped 100)
+ * - RtB/RtA: compare discounted vs closer-to-MV price
+ * - Auction: compare with/without auction buffer
  * - Standard purchase: next-home vs first-time (or additional if already next)
  */
 export function createCompareVariant(a: ScenarioState): ScenarioState {
@@ -58,12 +69,29 @@ export function createCompareVariant(a: ScenarioState): ScenarioState {
     return b;
   }
 
+  if (
+    a.purchaseType === "right_to_buy" ||
+    a.purchaseType === "right_to_acquire"
+  ) {
+    const mid = Math.round((a.price + a.discountedPrice) / 2);
+    b.discountedPrice =
+      a.discountedPrice === mid
+        ? Math.min(a.price, a.discountedPrice + 20_000)
+        : mid;
+    return b;
+  }
+
+  if (a.purchaseType === "auction") {
+    b.auctionBuffer = a.auctionBuffer > 0 ? 0 : PACK_DEFAULTS.auctionBuffer;
+    return b;
+  }
+
   if (a.buyerType === "first_time") {
     b.buyerType = "next_home";
   } else if (a.buyerType === "next_home") {
     b.buyerType = "additional";
   } else {
-    b.buyerType = "next_home";
+    b.replacingMainResidence = !a.replacingMainResidence;
   }
   return b;
 }
