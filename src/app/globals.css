@@ -885,11 +885,11 @@ a {
 }
 
 .info-tip-panel {
-  position: absolute;
+  position: fixed;
   z-index: 40;
-  top: calc(100% + 0.45rem);
-  left: 0;
-  width: min(17.5rem, calc(100vw - 2.5rem));
+  box-sizing: border-box;
+  width: min(17.5rem, calc(100vw - 1.5rem));
+  max-width: calc(100vw - 1.5rem);
   padding: 0.7rem 0.75rem 0.8rem;
   border-radius: 12px;
   background: #fff;
@@ -902,11 +902,8 @@ a {
   animation: tip-rise 0.16s ease both;
 }
 
-.stack-title .info-tip-panel,
-.result-kicker .info-tip-panel,
-.field-head .info-tip-panel {
-  left: 50%;
-  transform: translateX(-50%);
+.info-tip-panel--above {
+  animation-name: tip-drop;
 }
 
 .info-tip-panel-head {
@@ -960,19 +957,14 @@ a {
   }
 }
 
-.stack-title .info-tip-panel,
-.field-head .info-tip-panel {
-  animation: tip-rise-center 0.16s ease both;
-}
-
-@keyframes tip-rise-center {
+@keyframes tip-drop {
   from {
     opacity: 0;
-    transform: translateX(-50%) translateY(4px);
+    transform: translateY(-4px);
   }
   to {
     opacity: 1;
-    transform: translateX(-50%) translateY(0);
+    transform: translateY(0);
   }
 }
 
