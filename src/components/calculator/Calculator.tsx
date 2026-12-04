@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useDeferredValue, useMemo, useState } from "react";
 import type {
   BuyerType,
@@ -612,6 +613,12 @@ export default function Calculator() {
           {isStair
             ? "For shared owners staircasing up. Live UK estimate for the premium, stamp / land tax, and the staircasing fee stack."
             : "Live UK estimate for stamp / land tax, conveyancing, survey, and the buffers people forget. Mobile-first. No login."}
+        </p>
+        <p className="hero-guide">
+          New here?{" "}
+          <Link href="/uk-stamp-duty-buying-costs">
+            Read the UK stamp duty &amp; buying costs guide
+          </Link>
         </p>
       </header>
 
