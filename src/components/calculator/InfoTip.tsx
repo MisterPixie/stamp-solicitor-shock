@@ -6,6 +6,8 @@ import {
   INFO_TIP_PAD,
   INFO_TIP_PREFERRED_WIDTH,
   computeInfoTipPlacement,
+  readViewportOffset,
+  readViewportSize,
   type InfoTipPlacement,
 } from "./infoTip/placement";
 
@@ -14,16 +16,17 @@ type InfoTipProps = {
   text: string;
 };
 
-type PanelStyle = Pick<InfoTipPlacement, "top" | "left" | "maxWidth"> & {
-  width: number;
-  placement: InfoTipPlacement["placement"];
-};
+type PanelStyle = Pick<
+  InfoTipPlacement,
+  "top" | "left" | "width" | "maxWidth" | "maxHeight" | "placement"
+>;
 
 /**
  * Compact “i” trigger + dismissible popover (Mobbin/Gusto-style).
  * Click/tap and keyboard; Escape / outside click / close button dismiss.
  * Panel is portaled to document.body with fixed coords so ancestor
  * transforms (page entrance animations) cannot trap positioning.
+ * Placement clamps to the visual viewport (incl. max-height scroll).
  */
 export function InfoTip({ label, text }: InfoTipProps) {
   const [open, setOpen] = useState(false);
@@ -44,38 +47,79 @@ export function InfoTip({ label, text }: InfoTipProps) {
       return;
     }
 
+    let raf = 0;
+    let cancelled = false;
+
     function update() {
       const trigger = btnRef.current;
       const panel = panelRef.current;
       if (!trigger || !panel) return;
 
-      const triggerRect = trigger.getBoundingClientRect();
-      const maxWidth = Math.max(0, window.innerWidth - INFO_TIP_PAD * 2);
+      const viewport = readViewportSize();
+      const offset = readViewportOffset();
+      const maxWidth = Math.max(0, viewport.width - INFO_TIP_PAD * 2);
       const width = Math.min(INFO_TIP_PREFERRED_WIDTH, maxWidth);
+
+      // Width affects wrapping / scrollHeight. Do not touch maxHeight or
+      // overflow here — imperative leftovers survive when React bails out
+      // of an identical setState and were the PR #5 overflow regression.
       panel.style.width = `${width}px`;
       panel.style.maxWidth = `${maxWidth}px`;
 
-      const panelRect = panel.getBoundingClientRect();
       const next = computeInfoTipPlacement(
-        triggerRect,
-        { width: panelRect.width, height: panelRect.height },
-        { width: window.innerWidth, height: window.innerHeight },
+        trigger.getBoundingClientRect(),
+        { width, height: panel.scrollHeight },
+        viewport,
       );
+
+      // Defense: if a prior frame left the panel painted past an edge
+      // (font wrap / late content), nudge using the live box size.
+      const painted = panel.getBoundingClientRect();
+      const usedHeight = Math.min(
+        Math.max(painted.height, Math.min(panel.scrollHeight, next.maxHeight)),
+        next.maxHeight,
+      );
+      const usedWidth = Math.min(Math.max(painted.width, width), next.maxWidth);
+      const maxTop = offset.top + Math.max(INFO_TIP_PAD, viewport.height - INFO_TIP_PAD - usedHeight);
+      const maxLeft = offset.left + Math.max(INFO_TIP_PAD, viewport.width - INFO_TIP_PAD - usedWidth);
+      const top = Math.min(Math.max(next.top + offset.top, offset.top + INFO_TIP_PAD), maxTop);
+      const left = Math.min(Math.max(next.left + offset.left, offset.left + INFO_TIP_PAD), maxLeft);
+
+      if (cancelled) return;
       setPanelStyle({
-        top: next.top,
-        left: next.left,
-        width,
+        top,
+        left,
+        width: next.width,
         maxWidth: next.maxWidth,
+        maxHeight: next.maxHeight,
         placement: next.placement,
       });
     }
 
-    update();
-    window.addEventListener("resize", update);
-    window.addEventListener("scroll", update, true);
+    function schedule() {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        update();
+        // Second pass after paint — fonts/wrapping can change height.
+        raf = requestAnimationFrame(update);
+      });
+    }
+
+    schedule();
+
+    const vv = window.visualViewport;
+    window.addEventListener("resize", schedule);
+    window.addEventListener("scroll", schedule, true);
+    vv?.addEventListener("resize", schedule);
+    vv?.addEventListener("scroll", schedule);
+
     return () => {
-      window.removeEventListener("resize", update);
-      window.removeEventListener("scroll", update, true);
+      cancelled = true;
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("scroll", schedule, true);
+      vv?.removeEventListener("resize", schedule);
+      vv?.removeEventListener("scroll", schedule);
     };
   }, [open, mounted, text, label]);
 
@@ -123,12 +167,16 @@ export function InfoTip({ label, text }: InfoTipProps) {
                     left: panelStyle.left,
                     width: panelStyle.width,
                     maxWidth: panelStyle.maxWidth,
+                    maxHeight: panelStyle.maxHeight,
+                    overflowX: "hidden",
+                    overflowY: "auto",
                     visibility: "visible",
                   }
                 : {
                     top: 0,
                     left: 0,
-                    visibility: "hidden",
+                    // Prefer CSS width clamp while hidden; JS sets exact px after measure.
+                    visibility: "hidden" as const,
                   }
             }
           >
