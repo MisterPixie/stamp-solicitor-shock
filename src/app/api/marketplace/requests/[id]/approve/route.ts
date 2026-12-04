@@ -13,6 +13,7 @@ export async function POST(
 
   const { id } = await context.params;
   const result = await resolveContactRequest({
+    userId: session.user.id,
     buyerEmail: session.user.email,
     requestId: id,
     decision: "approved",

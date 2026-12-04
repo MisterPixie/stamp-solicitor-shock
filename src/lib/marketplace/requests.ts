@@ -1,6 +1,12 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, or } from "drizzle-orm";
 import { getDb, contactRequests, firms, leads } from "@/db";
 import { requireActiveFirm } from "@/lib/billing/subscription";
+import {
+  blindIndexEmail,
+  decryptLeadContact,
+  emailMatchesBlindIndex,
+  isPiiEncryptionConfigured,
+} from "@/lib/crypto";
 import {
   sendBuyerContactRequestNotice,
   sendPartnerApprovalNotice,
@@ -58,9 +64,10 @@ export async function requestContact(opts: {
     })
     .returning();
 
+  const contact = decryptLeadContact(lead);
   await sendBuyerContactRequestNotice({
-    to: lead.buyerEmail,
-    buyerName: lead.buyerName,
+    to: contact.email,
+    buyerName: contact.name,
     firmName: firmGate.firm.name,
     leadId: lead.id,
   });
@@ -72,17 +79,38 @@ export async function requestContact(opts: {
   };
 }
 
-export async function listBuyerInbox(buyerEmail: string) {
+export async function listBuyerInbox(opts: {
+  userId?: string | null;
+  email: string;
+}) {
   const db = getDb();
-  const email = buyerEmail.trim().toLowerCase();
-  const buyerLeads = await db
-    .select()
-    .from(leads)
-    .where(eq(leads.buyerEmail, email))
-    .orderBy(desc(leads.createdAt));
+  const email = opts.email.trim().toLowerCase();
+
+  const ownershipFilters = [];
+  if (opts.userId) {
+    ownershipFilters.push(eq(leads.buyerUserId, opts.userId));
+  }
+  if (isPiiEncryptionConfigured()) {
+    ownershipFilters.push(eq(leads.buyerEmailHash, blindIndexEmail(email)));
+  }
+
+  const buyerLeads =
+    ownershipFilters.length > 0
+      ? await db
+          .select()
+          .from(leads)
+          .where(or(...ownershipFilters))
+          .orderBy(desc(leads.createdAt))
+      : // Legacy plaintext rows before encryption key was set
+        await db
+          .select()
+          .from(leads)
+          .where(eq(leads.buyerEmail, email))
+          .orderBy(desc(leads.createdAt));
 
   const items = [];
   for (const lead of buyerLeads) {
+    const contact = decryptLeadContact(lead);
     const reqs = await db
       .select({
         request: contactRequests,
@@ -98,7 +126,7 @@ export async function listBuyerInbox(buyerEmail: string) {
     items.push({
       lead: {
         id: lead.id,
-        postcode: lead.postcode,
+        postcode: contact.postcode,
         interest: lead.interest,
         createdAt: lead.createdAt,
         priceBand: lead.priceBand,
@@ -118,6 +146,7 @@ export async function listBuyerInbox(buyerEmail: string) {
 }
 
 export async function resolveContactRequest(opts: {
+  userId?: string | null;
   buyerEmail: string;
   requestId: string;
   decision: "approved" | "declined";
@@ -138,7 +167,7 @@ export async function resolveContactRequest(opts: {
     .limit(1);
 
   const row = rows[0];
-  if (!row || row.lead.buyerEmail.toLowerCase() !== email) {
+  if (!row || !buyerOwnsLead(row.lead, { userId: opts.userId, email })) {
     return { ok: false as const, error: "Request not found.", status: 404 };
   }
   if (row.request.status !== "pending") {
@@ -158,16 +187,38 @@ export async function resolveContactRequest(opts: {
     .where(eq(contactRequests.id, opts.requestId));
 
   if (opts.decision === "approved") {
+    const contact = decryptLeadContact(row.lead);
     await sendPartnerApprovalNotice({
       firmId: row.firm.id,
       firmName: row.firm.name,
       leadId: row.lead.id,
-      buyerName: row.lead.buyerName,
-      buyerEmail: row.lead.buyerEmail,
-      buyerPhone: row.lead.buyerPhone,
-      postcode: row.lead.postcode,
+      buyerName: contact.name,
+      buyerEmail: contact.email,
+      buyerPhone: contact.phone,
+      postcode: contact.postcode,
     });
   }
 
   return { ok: true as const, status: opts.decision };
+}
+
+function buyerOwnsLead(
+  lead: {
+    buyerUserId: string | null;
+    buyerEmail: string;
+    buyerEmailHash: string | null;
+  },
+  opts: { userId?: string | null; email: string },
+): boolean {
+  if (opts.userId && lead.buyerUserId && lead.buyerUserId === opts.userId) {
+    return true;
+  }
+  if (
+    isPiiEncryptionConfigured() &&
+    emailMatchesBlindIndex(opts.email, lead.buyerEmailHash)
+  ) {
+    return true;
+  }
+  // Legacy plaintext rows (pre-encryption)
+  return lead.buyerEmail.trim().toLowerCase() === opts.email;
 }

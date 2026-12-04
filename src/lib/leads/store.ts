@@ -36,6 +36,15 @@ export async function storeLead(lead: LeadPayload): Promise<LeadStoreResult> {
     return { ok: true, via: "marketplace", leadId };
   } catch (err) {
     console.error("[lead:marketplace]", err);
+    const message = err instanceof Error ? err.message : "";
+    if (message.includes("PII_ENCRYPTION_KEY")) {
+      return {
+        ok: false,
+        error:
+          "Lead storage isn’t fully configured yet. Set PII_ENCRYPTION_KEY (see .env.example).",
+        status: 503,
+      };
+    }
     return {
       ok: false,
       error: "Couldn’t save your request. Please try again.",

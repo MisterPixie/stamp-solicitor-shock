@@ -1,5 +1,6 @@
 import { and, desc, eq } from "drizzle-orm";
 import { getDb, contactRequests, leads } from "@/db";
+import { decryptLeadContact } from "@/lib/crypto";
 import {
   priceBandLabel,
   type AnonymisedLead,
@@ -79,6 +80,7 @@ export async function getPartnerLeadView(opts: {
     .limit(1);
 
   const approved = req?.status === "approved";
+  const contact = approved ? decryptLeadContact(lead) : null;
 
   return {
     id: lead.id,
@@ -91,12 +93,12 @@ export async function getPartnerLeadView(opts: {
     summary: lead.summary,
     createdAt: lead.createdAt,
     requestStatus: (req?.status as AnonymisedLead["requestStatus"]) ?? "none",
-    contact: approved
+    contact: contact
       ? {
-          name: lead.buyerName,
-          email: lead.buyerEmail,
-          phone: lead.buyerPhone,
-          postcode: lead.postcode,
+          name: contact.name,
+          email: contact.email,
+          phone: contact.phone,
+          postcode: contact.postcode,
         }
       : null,
   };
