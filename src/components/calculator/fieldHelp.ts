@@ -28,7 +28,7 @@ export const FIELD_HELP = {
   initialShare:
     "The percentage you buy on day one. Deposit and (if paying stamp in stages) tax are based on this share’s price.",
   sharedMethod:
-    "Stages = pay stamp on the share premium now; later staircasing may add more. Market-value election = tax on the full value once, usually £0 later.",
+    "England & Wales: stages = tax the share premium now (staircasing later may add more); market-value election = tax full value once, usually £0 later. Scotland: LBTT is always on the share premium — no statutory election.",
   nonUkResident:
     "England & NI only. Non-UK residents usually pay an extra 2% SDLT surcharge on the taxable amount.",
   deposit:
@@ -55,11 +55,11 @@ export const FIELD_HELP = {
   landlord:
     "Optional name for your housing association or landlord — handy when you send the summary to a conveyancer.",
   priorElection:
-    "If you already paid stamp on the full market value when you first bought, further staircasing is usually £0 more stamp.",
+    "England & Wales only: if you elected (or paid) on full market value at grant, further staircasing is usually £0 more tax. Scotland has no statutory market-value election.",
   finalStair:
     "Tick when this step takes you to 100% ownership (or freehold). Some tax rules treat the final step differently.",
   priorPaid:
-    "Total you’ve already paid for shares (not rent). Used in the England over-80% linked SDLT formula.",
+    "Total you’ve already paid for shares (not rent). Used in the England/Wales over-80% linked formula.",
   stairValuation:
     "Housing associations usually need a RICS valuation before you can buy more shares.",
   stairHaAdmin:

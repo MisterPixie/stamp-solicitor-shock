@@ -64,6 +64,11 @@ export function createCompareVariant(a: ScenarioState): ScenarioState {
   }
 
   if (a.purchaseType === "shared_ownership") {
+    // Scotland has no MV election — compare a different initial share instead.
+    if (a.nation === "scotland") {
+      b.sharePct = a.sharePct >= 50 ? Math.max(25, a.sharePct - 25) : a.sharePct + 25;
+      return b;
+    }
     b.sharedMethod =
       a.sharedMethod === "stages" ? "market_value_election" : "stages";
     return b;

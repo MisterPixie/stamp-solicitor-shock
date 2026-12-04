@@ -287,18 +287,25 @@ export function BuyingForm(props: BuyingFormProps) {
               ariaLabel="Initial share percent"
             />
           </Field>
-          <Field
-            label="Stamp duty method"
-            info={FIELD_HELP.sharedMethod}
-            hint="Stages = tax on the share premium now (staircasing later may add more). Election = tax on full market value once."
-          >
-            <Segmented
-              options={SHARED_METHODS}
-              value={sharedMethod}
-              onChange={setSharedMethod}
-              ariaLabel="Shared ownership tax method"
-            />
-          </Field>
+          {nation === "scotland" ? (
+            <p className="field-hint" role="note">
+              Scotland: LBTT is charged on the share premium only — there is no
+              statutory market-value election (unlike England/Wales).
+            </p>
+          ) : (
+            <Field
+              label="Stamp / land tax method"
+              info={FIELD_HELP.sharedMethod}
+              hint="Stages = tax on the share premium now (staircasing later may add more). Election = tax on full market value once."
+            >
+              <Segmented
+                options={SHARED_METHODS}
+                value={sharedMethod}
+                onChange={setSharedMethod}
+                ariaLabel="Shared ownership tax method"
+              />
+            </Field>
+          )}
         </>
       ) : null}
 

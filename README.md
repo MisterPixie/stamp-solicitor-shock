@@ -39,20 +39,21 @@ Built with **Next.js (App Router)** · Deployed on **Vercel** · Design patterns
 
 ## Shared ownership assumptions (MVP)
 
-- **Pay in stages:** tax on the initial share premium only. Rent NPV and later staircasing are not modelled.
-- **Market value election:** tax on full market value once; further staircasing assumed settled for SDLT.
-- England FTB relief eligibility for shared ownership uses **full market value ≤ £500k**, while stages tax is charged on the premium ([GOV.UK shared ownership](https://www.gov.uk/stamp-duty-land-tax/shared-ownership-property)).
+- **England & Wales — pay in stages:** tax on the initial share premium only. Rent NPV and later staircasing are not modelled in the grant estimate.
+- **England & Wales — market value election:** tax on full market value once; further staircasing assumed settled ([GOV.UK](https://www.gov.uk/stamp-duty-land-tax/shared-ownership-property), [GOV.WALES Schedule 15 social-housing guidance](https://www.gov.wales/land-transaction-tax-relief-certain-transactions-relating-social-housing-technical-guidance)).
+- England FTB relief eligibility for shared ownership uses **full market value ≤ £500k**, while stages tax is charged on the premium.
 - Deposit % applies to the **share price**, not the full market value.
-- Scotland/Wales shared ownership uses the same stages vs full-MV pattern as an estimate — confirm with a solicitor.
+- **Scotland:** LBTT on the **share premium only**. LBTT(S)A 2013 has no dedicated shared-ownership schedule / statutory MV election ([Revenue Scotland residential](https://revenue.scot/taxes/land-buildings-transaction-tax/residential-property)). Shared equity (e.g. LIFT) is different and not modelled.
 
 ## Staircasing assumptions (MVP)
 
 Mode toggle: **Buying** | **Staircasing** (for owners already holding a share).
 
-- Inputs: current %, target %, current market value, optional landlord/HA, prior MV election, optional override of premiums already paid.
+- Inputs: current %, target %, current market value, optional landlord/HA, prior MV election (England/Wales), optional override of premiums already paid.
 - **England & NI:** if stages path and target ≤ 80% → £0 further SDLT. If target &gt; 80% → GOV.UK linked formula: SDLT on total paid to date × (this premium ÷ total). Prior MV election → £0. FTB relief does **not** apply to staircasing ([GOV.UK](https://www.gov.uk/stamp-duty-land-tax/shared-ownership-property), [HMRC SDLTM29890](https://www.gov.uk/hmrc-internal-manuals/stamp-duty-land-tax-manual/sdltm29890)).
+- **Wales:** same 80% relief + linked formula / MV-election settlement as England ([GOV.WALES](https://www.gov.wales/land-transaction-tax-relief-certain-transactions-relating-social-housing-technical-guidance)).
+- **Scotland:** each step estimated on that step’s premium (no statutory 80% relief / MV election). Linked-arrangement edge cases: confirm with a solicitor ([Revenue Scotland LBTT4014](https://revenue.scot/taxes/land-buildings-transaction-tax/lbtt-legislation-guidance/lbtt4001-paying-submitting-lbtt-return/lbtt4013-linked-transactions/lbtt4014-calculating-amount-tax-chargeable-linked)).
 - Prior paid default = current MV × current share % (assumes MV unchanged) — override if you know actual premiums paid.
-- **Scotland / Wales:** tax estimated on this step’s premium only — confirm with a solicitor.
 - Fee stack defaults: lighter solicitor, valuation, HA admin, mortgage fees (editable).
 - Cost-to-100% projection: equal step sizes, flat MV, same fees each step. Rent NPV and historic tax out of scope.
 

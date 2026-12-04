@@ -66,9 +66,19 @@ export const OFFICIAL_SOURCES = {
     href: "https://revenue.scot/taxes/land-buildings-transaction-tax/additional-dwelling-supplement-ads",
     publisher: "Revenue Scotland",
   },
+  lbttLinked: {
+    label: "LBTT4014 — linked transactions",
+    href: "https://revenue.scot/taxes/land-buildings-transaction-tax/lbtt-legislation-guidance/lbtt4001-paying-submitting-lbtt-return/lbtt4013-linked-transactions/lbtt4014-calculating-amount-tax-chargeable-linked",
+    publisher: "Revenue Scotland",
+  },
   lttRates: {
     label: "Land Transaction Tax rates and bands",
     href: "https://www.gov.wales/land-transaction-tax-rates-and-bands",
+    publisher: "GOV.WALES",
+  },
+  lttShared: {
+    label: "LTT social housing / shared ownership guidance",
+    href: "https://www.gov.wales/land-transaction-tax-relief-certain-transactions-relating-social-housing-technical-guidance",
     publisher: "GOV.WALES",
   },
 } as const satisfies Record<string, OfficialSource>;
@@ -79,10 +89,21 @@ export function taxSourcesForNation(
   opts?: { shared?: boolean; staircasing?: boolean; nonResident?: boolean },
 ): OfficialSource[] {
   if (nation === "scotland") {
-    return [OFFICIAL_SOURCES.lbttResidential, OFFICIAL_SOURCES.lbttAds];
+    const list: OfficialSource[] = [
+      OFFICIAL_SOURCES.lbttResidential,
+      OFFICIAL_SOURCES.lbttAds,
+    ];
+    if (opts?.shared || opts?.staircasing) {
+      list.push(OFFICIAL_SOURCES.lbttLinked);
+    }
+    return list;
   }
   if (nation === "wales") {
-    return [OFFICIAL_SOURCES.lttRates];
+    const list: OfficialSource[] = [OFFICIAL_SOURCES.lttRates];
+    if (opts?.shared || opts?.staircasing) {
+      list.push(OFFICIAL_SOURCES.lttShared);
+    }
+    return list;
   }
 
   const list: OfficialSource[] = [
@@ -109,6 +130,8 @@ export function allPrimaryTaxSources(): OfficialSource[] {
     OFFICIAL_SOURCES.sdltShared,
     OFFICIAL_SOURCES.lbttResidential,
     OFFICIAL_SOURCES.lbttAds,
+    OFFICIAL_SOURCES.lbttLinked,
     OFFICIAL_SOURCES.lttRates,
+    OFFICIAL_SOURCES.lttShared,
   ];
 }

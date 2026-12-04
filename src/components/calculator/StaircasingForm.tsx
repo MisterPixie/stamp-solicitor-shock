@@ -171,18 +171,29 @@ export function StaircasingForm(props: StaircasingFormProps) {
         />
       </Field>
 
-      <label className="check-row">
-        <input
-          type="checkbox"
-          checked={priorElection}
-          onChange={(e) => setPriorElection(e.target.checked)}
-        />
-        <span className="check-row-text">
-          I already made a market-value election on the original grant (usually
-          £0 further stamp)
-          <InfoTip label="Market-value election" text={FIELD_HELP.priorElection} />
-        </span>
-      </label>
+      {nation === "scotland" ? (
+        <p className="field-hint" role="note">
+          Scotland: no statutory market-value election — each staircasing step
+          is estimated on that step’s premium (confirm linked rules with your
+          solicitor).
+        </p>
+      ) : (
+        <label className="check-row">
+          <input
+            type="checkbox"
+            checked={priorElection}
+            onChange={(e) => setPriorElection(e.target.checked)}
+          />
+          <span className="check-row-text">
+            I already made a market-value election on the original grant
+            (usually £0 further tax)
+            <InfoTip
+              label="Market-value election"
+              text={FIELD_HELP.priorElection}
+            />
+          </span>
+        </label>
+      )}
 
       <label className="check-row">
         <input
@@ -220,7 +231,7 @@ export function StaircasingForm(props: StaircasingFormProps) {
         <Field
           label="Total share premiums paid so far"
           info={FIELD_HELP.priorPaid}
-          hint={`Used in the over-80% linked SDLT formula. Default estimate would be ${gbp(sharePrice(deferredPrice, currentShare))}.`}
+          hint={`Used in the England/Wales over-80% linked formula. Default estimate would be ${gbp(sharePrice(deferredPrice, currentShare))}.`}
         >
           <MoneyInput
             value={priorPaid}

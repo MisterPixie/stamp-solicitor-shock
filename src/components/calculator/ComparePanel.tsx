@@ -198,16 +198,22 @@ export function ComparePanel({
                       ariaLabel="Scenario B share percent"
                     />
                   </Field>
-                  <Field label="Tax method">
-                    <Segmented
-                      options={SHARED_METHODS}
-                      value={scenarioB.sharedMethod}
-                      onChange={(sharedMethod) =>
-                        onChangeB({ ...scenarioB, sharedMethod })
-                      }
-                      ariaLabel="Scenario B shared tax method"
-                    />
-                  </Field>
+                  {scenarioB.nation === "scotland" ? (
+                    <p className="field-hint" role="note">
+                      Scotland: share premium only (no MV election).
+                    </p>
+                  ) : (
+                    <Field label="Tax method">
+                      <Segmented
+                        options={SHARED_METHODS}
+                        value={scenarioB.sharedMethod}
+                        onChange={(sharedMethod) =>
+                          onChangeB({ ...scenarioB, sharedMethod })
+                        }
+                        ariaLabel="Scenario B shared tax method"
+                      />
+                    </Field>
+                  )}
                 </>
               ) : scenarioB.purchaseType === "right_to_buy" ||
                 scenarioB.purchaseType === "right_to_acquire" ? (

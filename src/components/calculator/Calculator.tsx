@@ -124,10 +124,18 @@ export default function Calculator() {
   const [compareOpen, setCompareOpen] = useState(false);
   const [scenarioB, setScenarioB] = useState<ScenarioState | null>(null);
 
+  function selectNation(next: Nation) {
+    setNation(next);
+    if (next === "scotland") {
+      setSharedMethod("stages");
+      setPriorElection(false);
+    }
+  }
+
   const setters: ScenarioSetters = {
     setFlow,
     setPrice,
-    setNation,
+    setNation: selectNation,
     setBuyerType,
     setPurchaseType,
     setSharePct,
@@ -633,7 +641,7 @@ export default function Calculator() {
               price={price}
               setPrice={setPrice}
               nation={nation}
-              setNation={setNation}
+              setNation={selectNation}
               stairBuyer={stairBuyer}
               setBuyerType={setBuyerType}
               currentShare={currentShare}
@@ -673,7 +681,7 @@ export default function Calculator() {
               price={price}
               setPrice={setPrice}
               nation={nation}
-              setNation={setNation}
+              setNation={selectNation}
               buyerType={buyerType}
               setBuyerType={setBuyerType}
               purchaseType={purchaseType}
