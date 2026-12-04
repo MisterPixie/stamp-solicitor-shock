@@ -1,4 +1,5 @@
 import { LEGAL_COMPANY } from "./company";
+import { SITE_NAME } from "@/lib/site";
 import { LEGAL_PATHS } from "./paths";
 import {
   callout,
@@ -13,8 +14,7 @@ const c = LEGAL_COMPANY;
 export const PRIVACY_DOC: LegalDocumentMeta = {
   id: "privacy",
   title: "Privacy Policy",
-  summary:
-    "How Stamp + Solicitor Shock handles personal data under UK GDPR and PECR-oriented rules — calculator leads, magic links, partner billing, and contact reveal.",
+  summary: `How ${SITE_NAME} handles personal data under UK GDPR and PECR-oriented rules — calculator leads, magic links, partner billing, and contact reveal.`,
   path: LEGAL_PATHS.privacy,
   effectiveDate: "4 December 2026",
   sections: [

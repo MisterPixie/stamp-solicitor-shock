@@ -114,7 +114,7 @@ export default function UkStaircasingCostsPage() {
         </nav>
 
         <header className="seo-hero">
-          <p className="brand">Stamp + Solicitor Shock</p>
+          <p className="brand">{SITE_NAME}</p>
           <h1 className="seo-hero-title">
             Staircasing costs: premium, tax, valuation and HA fees
           </h1>

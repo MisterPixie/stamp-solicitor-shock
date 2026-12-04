@@ -3,6 +3,7 @@ import Resend from "next-auth/providers/resend";
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import { getDb, users, accounts, sessions, verificationTokens } from "@/db";
 import { eq } from "drizzle-orm";
+import { SITE_NAME } from "@/lib/site";
 
 declare module "next-auth" {
   interface Session {
@@ -54,7 +55,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       from:
         process.env.EMAIL_FROM ||
         process.env.AUTH_EMAIL_FROM ||
-        "Stamp + Solicitor Shock <onboarding@resend.dev>",
+        `${SITE_NAME} <onboarding@resend.dev>`,
       maxAge: MAGIC_LINK_MAX_AGE_SECONDS,
     }),
   ],

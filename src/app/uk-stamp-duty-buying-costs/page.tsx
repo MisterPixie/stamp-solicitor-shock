@@ -110,7 +110,7 @@ export default function UkStampDutyBuyingCostsPage() {
         </nav>
 
         <header className="seo-hero">
-          <p className="brand">Stamp + Solicitor Shock</p>
+          <p className="brand">{SITE_NAME}</p>
           <h1 className="seo-hero-title">
             UK stamp duty and the buying costs that sit beside it
           </h1>

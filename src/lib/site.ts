@@ -1,9 +1,10 @@
-/** Canonical public site URL (Vercel production). */
+/** Canonical public site URL. Prefer NEXT_PUBLIC_APP_URL (cashbeforekeys.co.uk when live). */
 export const SITE_URL =
+  process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ||
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-  "https://stamp-solicitor-shock.vercel.app";
+  "https://cashbeforekeys.co.uk";
 
-export const SITE_NAME = "Stamp + Solicitor Shock";
+export const SITE_NAME = "Cash Before Keys";
 
 export const SITE_TAGLINE =
   "UK day-one cash calculator for stamp duty, solicitor fees, and the buffers buyers forget.";

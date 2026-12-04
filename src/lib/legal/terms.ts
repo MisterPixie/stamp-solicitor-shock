@@ -1,4 +1,5 @@
 import { LEGAL_COMPANY } from "./company";
+import { SITE_NAME } from "@/lib/site";
 import { LEGAL_PATHS } from "./paths";
 import {
   callout,
@@ -13,8 +14,7 @@ const c = LEGAL_COMPANY;
 export const TERMS_DOC: LegalDocumentMeta = {
   id: "terms",
   title: "Terms of Service",
-  summary:
-    "The rules for using Stamp + Solicitor Shock: calculator estimates, lead marketplace, partner seats, and billing.",
+  summary: `The rules for using ${SITE_NAME}: calculator estimates, lead marketplace, partner seats, and billing.`,
   path: LEGAL_PATHS.terms,
   effectiveDate: "4 December 2026",
   sections: [

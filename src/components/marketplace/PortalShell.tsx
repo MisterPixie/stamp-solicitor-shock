@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { signOut } from "@/lib/auth";
 import { PortalNavLinks } from "@/components/marketplace/PortalNavLinks";
+import { SITE_NAME } from "@/lib/site";
 
 export function PortalShell({
   title,
@@ -17,7 +18,7 @@ export function PortalShell({
     <div className="portal-shell">
       <aside className="portal-nav">
         <Link href="/" className="portal-brand">
-          Stamp + Solicitor Shock
+          {SITE_NAME}
         </Link>
         <p className="portal-nav-label">{title}</p>
         <PortalNavLinks nav={nav} />

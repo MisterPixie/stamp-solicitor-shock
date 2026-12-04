@@ -28,10 +28,9 @@ export const LEGAL_COMPANY = {
   contactEmail: "[PLACEHOLDER] legal@misterpixie.example",
   privacyEmail: "[PLACEHOLDER] privacy@misterpixie.example",
   /** Human contact noted in product ops. */
-  projectContact: "Ryan (Stamp + Solicitor Shock / MisterPixie project)",
+  projectContact: `Ryan (${SITE_NAME} / MisterPixie project)`,
   jurisdiction: "England and Wales",
   governingLaw: "the laws of England and Wales",
 } as const;
 
-export const LEGAL_DISCLAIMER_BANNER =
-  "These pages are a product draft for Stamp + Solicitor Shock. They are not a substitute for solicitor-reviewed legal advice. Have a qualified lawyer review them before relying on them commercially.";
+export const LEGAL_DISCLAIMER_BANNER = `These pages are a product draft for ${SITE_NAME}. They are not a substitute for solicitor-reviewed legal advice. Have a qualified lawyer review them before relying on them commercially.`;
