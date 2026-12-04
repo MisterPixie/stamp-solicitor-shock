@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
 import { Fraunces, Manrope } from "next/font/google";
+import {
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TAGLINE,
+  SITE_URL,
+} from "@/lib/site";
 import "./globals.css";
 
 const display = Fraunces({
@@ -15,14 +21,45 @@ const sans = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "Stamp + Solicitor Shock — UK day-one cash calculator",
-  description:
-    "Estimate stamp duty / land tax, solicitor, survey and buffers — the cash UK buyers need on top of the mortgage.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: `${SITE_NAME} — UK day-one cash calculator`,
+    template: `%s · ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    "stamp duty calculator",
+    "SDLT calculator",
+    "UK buying costs",
+    "solicitor fees",
+    "LBTT",
+    "LTT",
+    "first time buyer stamp duty",
+    "day one cash",
+    "shared ownership stamp duty",
+  ],
+  authors: [{ name: SITE_NAME }],
+  creator: SITE_NAME,
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
-    title: "Stamp + Solicitor Shock",
-    description:
-      "UK home-buying cost calculator: SDLT / LBTT / LTT plus the day-one cash stack.",
     type: "website",
+    locale: "en_GB",
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: SITE_NAME,
+    description: SITE_TAGLINE,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_NAME,
+    description: SITE_TAGLINE,
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 
