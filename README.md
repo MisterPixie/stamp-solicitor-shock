@@ -9,7 +9,8 @@ Built with **Next.js (App Router)** · Deployed on **Vercel** · Design patterns
 - `src/lib/tax/` — tax domain: types, rates, regimes, purchase estimate, staircasing (barrel: `@/lib/tax`)
 - `src/lib/purchase-pack/` — tenure / RtB / auction / HtB notes + defaults (kept out of the tax engine)
 - `src/lib/scenario/` — share/compare: encode-decode URL payloads, scenario totals, A/B variants
-- `src/components/calculator/` — UI: inputs, buying/staircasing forms, results, compare panel, share controls
+- `src/lib/leads/` — quote lead validation + Resend/Formspree storage (API: `/api/leads`)
+- `src/components/calculator/` — UI: inputs, buying/staircasing forms, results, compare panel, share controls, lead form
 - `src/components/Calculator.tsx` — public re-export for the page
 
 ## Features
@@ -24,7 +25,8 @@ Built with **Next.js (App Router)** · Deployed on **Vercel** · Design patterns
 - Optional England & NI **non-UK resident +2%** surcharge
 - SDLT / LBTT / LTT estimates (incl. additional-property / ADS / higher rates)
 - Editable solicitor, searches, survey (L2/L3), mortgage fees (optional roll-in), removals, furniture
-- Live day-one cash total + printable summary + soft mailto CTA
+- Live day-one cash total + printable summary
+- **Quote lead form:** name, email, phone (optional), postcode, interest, attach deal summary → `/api/leads`
 - **Scenario compare:** side-by-side A/B deals (e.g. SO stages vs MV election, or two staircase steps)
 - **Shareable URL:** inputs encoded in `?s=` (no account) — Copy link restores the same scenario
 - Mobile-first single page; estimates only (not tax or legal advice)
@@ -76,6 +78,19 @@ npm install
 npm run dev
 ```
 
+## Lead form (env)
+
+Set one of these on Vercel (Production + Preview):
+
+| Vars | Behaviour |
+| --- | --- |
+| `RESEND_API_KEY` + `LEAD_TO_EMAIL` | Emails the lead (optional `LEAD_FROM_EMAIL`, defaults to Resend onboarding sender) |
+| `FORMSPREE_ENDPOINT` | POSTs the lead to your Formspree form URL |
+
+Locally, with neither set, submissions log to the server console (`dev-log`).
+
 ## Deploy
 
 Push to GitHub and link the repo on Vercel (Next.js auto-detected), or `vercel --prod`.
+
+Live: https://stamp-solicitor-shock.vercel.app
