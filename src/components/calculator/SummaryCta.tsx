@@ -1,5 +1,5 @@
 import { COPY } from "@/lib/defaults";
-import { RATES_AS_OF, RATES_CHECKED } from "@/lib/tax";
+import { RATES_META, allPrimaryTaxSources } from "@/lib/tax";
 
 export function SummaryCta({
   mailto,
@@ -18,6 +18,8 @@ export function SummaryCta({
   copied: boolean;
   onCopy: () => void;
 }) {
+  const sources = allPrimaryTaxSources();
+
   return (
     <>
       <div className="cta-block">
@@ -58,10 +60,20 @@ export function SummaryCta({
       <aside className="disclaimer">
         <p>{COPY.footer}</p>
         <p className="rates-meta">
-          Rates checked {RATES_CHECKED} (Europe/London). {RATES_AS_OF}. Sources:
-          GOV.UK SDLT (incl. shared ownership / staircasing), Revenue Scotland
-          LBTT/ADS, GOV.WALES LTT.
+          Rates checked {RATES_META.checked} ({RATES_META.timezone}).{" "}
+          {RATES_META.asOf}. Expand any cost line for “why this number” plus
+          official sources.
         </p>
+        <ul className="rates-sources">
+          {sources.map((source) => (
+            <li key={source.href}>
+              <a href={source.href} target="_blank" rel="noopener noreferrer">
+                {source.label}
+              </a>
+              <span> · {source.publisher}</span>
+            </li>
+          ))}
+        </ul>
       </aside>
     </>
   );

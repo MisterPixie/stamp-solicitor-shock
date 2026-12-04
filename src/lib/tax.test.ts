@@ -5,6 +5,7 @@ import {
   sdltFirstTimeShared,
   sharePrice,
   taxOnBands,
+  taxSourcesForNation,
 } from "./tax";
 
 function assert(cond: boolean, msg: string) {
@@ -233,6 +234,38 @@ assert(
     "Replacing main residence should match next-home tax",
   );
   assert(relief.amount < higher.amount, "Relief should cut higher rates");
+}
+
+{
+  const eng = taxSourcesForNation("england_ni", {
+    shared: true,
+    staircasing: true,
+    nonResident: true,
+  });
+  assert(
+    eng.some((s) => s.href.includes("stamp-duty-land-tax/residential")),
+    "England should link GOV.UK SDLT residential rates",
+  );
+  assert(
+    eng.some((s) => s.href.includes("shared-ownership")),
+    "Shared / staircasing should link GOV.UK shared ownership",
+  );
+  assert(
+    eng.some((s) => s.publisher === "HMRC"),
+    "Staircasing should include HMRC SDLTM29890",
+  );
+
+  const scot = taxSourcesForNation("scotland");
+  assert(
+    scot.every((s) => s.publisher === "Revenue Scotland"),
+    "Scotland sources should be Revenue Scotland",
+  );
+
+  const wales = taxSourcesForNation("wales");
+  assert(
+    wales.some((s) => s.publisher === "GOV.WALES"),
+    "Wales should link GOV.WALES LTT",
+  );
 }
 
 console.log("All tax sanity checks passed.");
