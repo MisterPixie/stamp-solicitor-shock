@@ -739,6 +739,7 @@ export default function Calculator() {
               tax={tax}
               dayOne={dayOne}
               chips={chips}
+              nonUkResident={nonUkResident}
               stepPremium={stairTax.stepPremium}
               stepPct={stairTax.stepPct}
               deferredPrice={deferredPrice}
@@ -759,6 +760,7 @@ export default function Calculator() {
               tax={tax}
               dayOne={dayOne}
               chips={chips}
+              nonUkResident={nonUkResident}
               solicitor={solicitor}
               searches={searches}
               surveyType={surveyType}

@@ -7,12 +7,28 @@ import { formatPct } from "./formatters";
 import { InfoTip } from "./InfoTip";
 import { StackRow } from "./StackRow";
 import type { SurveyType } from "./types";
+import {
+  whyAuctionBuffer,
+  whyDeposit,
+  whyFurniture,
+  whyHaAdmin,
+  whyHelpToBuy,
+  whyMortgageFees,
+  whyPremium,
+  whyRemovals,
+  whySearches,
+  whySolicitor,
+  whyStamp,
+  whySurvey,
+  whyValuation,
+} from "./whyNumberContent";
 
 type Common = {
   nation: Nation;
   tax: TaxResult;
   dayOne: number;
   chips: string[];
+  nonUkResident: boolean;
 };
 
 type BuyingResults = Common & {
@@ -113,6 +129,7 @@ function BuyStack(props: BuyingResults) {
     helpToBuyResidual,
     packLines,
     dayOne,
+    nonUkResident,
   } = props;
 
   const depositHelper = isShared
@@ -121,6 +138,12 @@ function BuyStack(props: BuyingResults) {
       ? `discounted price (${gbp(equityPrice)})`
       : "purchase price";
 
+  const stampWhy = whyStamp({
+    nation,
+    shared: isShared,
+    nonResident: nonUkResident && nation === "england_ni",
+  });
+
   return (
     <>
       <StackRow
@@ -128,16 +151,19 @@ function BuyStack(props: BuyingResults) {
         amount={tax.amount}
         helper={tax.regime}
         info={FIELD_HELP.stamp}
+        why={stampWhy}
       />
       <StackRow
         title="Conveyancing / solicitor"
         amount={solicitor}
         info={FIELD_HELP.solicitor}
+        why={whySolicitor(false)}
       />
       <StackRow
         title="Local authority + other searches"
         amount={searches}
         info={FIELD_HELP.searches}
+        why={whySearches()}
       />
       <StackRow
         title={
@@ -149,6 +175,7 @@ function BuyStack(props: BuyingResults) {
         }
         amount={surveyCost}
         info={FIELD_HELP.survey}
+        why={whySurvey()}
         muted={surveyType === "none"}
       />
       <StackRow
@@ -157,18 +184,21 @@ function BuyStack(props: BuyingResults) {
         }
         amount={mortgageDue}
         info={FIELD_HELP.mortgageFees}
+        why={whyMortgageFees()}
         muted={rollMortgage}
       />
       <StackRow
         title="Removals buffer"
         amount={removals}
         info={FIELD_HELP.removals}
+        why={whyRemovals()}
       />
       {furnitureOn ? (
         <StackRow
           title="Furniture / white goods gap"
           amount={furnitureCost}
           info={FIELD_HELP.furniture}
+          why={whyFurniture()}
         />
       ) : null}
       {isAuction && auctionBuffer > 0 ? (
@@ -176,6 +206,7 @@ function BuyStack(props: BuyingResults) {
           title="Auction buffer"
           amount={auctionBuffer}
           info={FIELD_HELP.auctionBuffer}
+          why={whyAuctionBuffer()}
         />
       ) : null}
 
@@ -186,6 +217,7 @@ function BuyStack(props: BuyingResults) {
         amount={deposit}
         helper={`${depositPct}% of ${depositHelper}`}
         info={FIELD_HELP.deposit}
+        why={whyDeposit(depositHelper)}
       />
       <div className="stack-total">
         <span>Day-one cash total</span>
@@ -199,6 +231,7 @@ function BuyStack(props: BuyingResults) {
           amount={helpToBuyResidual}
           helper={COPY.helpToBuy}
           info={FIELD_HELP.helpToBuy}
+          why={whyHelpToBuy()}
           muted
         />
       ) : null}
@@ -233,7 +266,15 @@ function StairStack(props: StairResults) {
     stepSize,
     projection,
     stairCash,
+    nonUkResident,
   } = props;
+
+  const stampWhy = whyStamp({
+    nation,
+    shared: true,
+    staircasing: true,
+    nonResident: nonUkResident && nation === "england_ni",
+  });
 
   return (
     <>
@@ -242,27 +283,32 @@ function StairStack(props: StairResults) {
         amount={stepPremium}
         helper={`${formatPct(stepPct) || 0}% of current market value (${gbp(deferredPrice)}).`}
         info={FIELD_HELP.premium}
+        why={whyPremium()}
       />
       <StackRow
         title={`Stamp / land tax (${landTaxLabel(nation)})`}
         amount={tax.amount}
         helper={tax.regime}
         info={FIELD_HELP.stamp}
+        why={stampWhy}
       />
       <StackRow
         title="Conveyancing / solicitor"
         amount={stairSolicitor}
         info={FIELD_HELP.stairSolicitor}
+        why={whySolicitor(true)}
       />
       <StackRow
         title="Valuation"
         amount={stairValuation}
         info={FIELD_HELP.stairValuation}
+        why={whyValuation()}
       />
       <StackRow
         title="HA / landlord admin"
         amount={stairHaAdmin}
         info={FIELD_HELP.stairHaAdmin}
+        why={whyHaAdmin()}
       />
       <StackRow
         title={
@@ -272,6 +318,7 @@ function StairStack(props: StairResults) {
         }
         amount={stairMortgageDue}
         info={FIELD_HELP.mortgageFees}
+        why={whyMortgageFees()}
         muted={rollStairMortgage}
       />
       <div className="stack-divider" />

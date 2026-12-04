@@ -336,8 +336,114 @@ a {
   border-bottom: 1px solid var(--line);
 }
 
+.stack-row-main {
+  min-width: 0;
+}
+
 .stack-row.is-muted {
   opacity: 0.55;
+}
+
+/* Why this number — Dialpad Details / Deel accordion (Mobbin) */
+.why-number {
+  margin-top: 0.35rem;
+}
+
+.why-number-toggle {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--teal-deep);
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 650;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  text-decoration-color: color-mix(in oklab, var(--teal-deep) 45%, transparent);
+}
+
+.why-number-toggle:hover,
+.why-number.is-open .why-number-toggle {
+  text-decoration-color: var(--teal-deep);
+}
+
+.why-number-toggle:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--teal-deep) 45%, transparent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.why-number-chevron {
+  font-size: 0.7rem;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.why-number-panel {
+  margin-top: 0.45rem;
+  padding: 0.7rem 0.8rem;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--paper-deep, #e8f0f1) 85%, white);
+  border: 1px solid color-mix(in oklab, var(--teal) 22%, var(--line));
+  animation: tip-fade 0.16s ease;
+}
+
+.why-number-body {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.why-number-meta {
+  margin: 0.45rem 0 0;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.why-number-sources {
+  margin: 0.45rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.28rem;
+}
+
+.why-number-sources a {
+  color: var(--teal-deep);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-underline-offset: 0.12em;
+}
+
+.why-number-publisher {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.rates-sources {
+  margin: 0.55rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.rates-sources a {
+  color: var(--teal-deep);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.rates-sources span {
+  color: var(--muted);
+  font-size: 0.72rem;
 }
 
 .stack-title {
