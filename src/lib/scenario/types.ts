@@ -4,6 +4,7 @@ import type {
   PurchaseType,
   SharedTaxMethod,
 } from "@/lib/tax";
+import type { Tenure } from "@/lib/purchase-pack";
 import type { FlowMode, SurveyType } from "@/components/calculator/types";
 
 /** Serializable calculator inputs for share links + compare. */
@@ -25,6 +26,18 @@ export type ScenarioState = {
   removals: number;
   furnitureOn: boolean;
   furniture: number;
+  /** Freehold vs leasehold (notes only for non-SO). */
+  tenure: Tenure;
+  leaseYearsRemaining: number;
+  groundRentAnnual: number;
+  /** RtB / RtA discounted consideration. */
+  discountedPrice: number;
+  helpToBuyOn: boolean;
+  helpToBuyResidual: number;
+  /** Auction cash buffer (in day-one when purchase type is auction). */
+  auctionBuffer: number;
+  /** Additional buyer claiming replacing-main-residence relief. */
+  replacingMainResidence: boolean;
   currentShare: number;
   targetShare: number;
   priorElection: boolean;

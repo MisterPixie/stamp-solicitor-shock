@@ -1,4 +1,5 @@
 import type { ScenarioState } from "@/lib/scenario";
+import type { Tenure } from "@/lib/purchase-pack";
 import type { FlowMode, SurveyType } from "./types";
 import type {
   BuyerType,
@@ -26,6 +27,14 @@ export type CalculatorFields = {
   removals: number;
   furnitureOn: boolean;
   furniture: number;
+  tenure: Tenure;
+  leaseYearsRemaining: number;
+  groundRentAnnual: number;
+  discountedPrice: number;
+  helpToBuyOn: boolean;
+  helpToBuyResidual: number;
+  auctionBuffer: number;
+  replacingMainResidence: boolean;
   currentShare: number;
   targetShare: number;
   priorElection: boolean;
@@ -63,6 +72,14 @@ export type ScenarioSetters = {
   setRemovals: (v: number) => void;
   setFurnitureOn: (v: boolean) => void;
   setFurniture: (v: number) => void;
+  setTenure: (v: Tenure) => void;
+  setLeaseYearsRemaining: (v: number) => void;
+  setGroundRentAnnual: (v: number) => void;
+  setDiscountedPrice: (v: number) => void;
+  setHelpToBuyOn: (v: boolean) => void;
+  setHelpToBuyResidual: (v: number) => void;
+  setAuctionBuffer: (v: number) => void;
+  setReplacingMainResidence: (v: boolean) => void;
   setCurrentShare: (v: number) => void;
   setTargetShare: (v: number) => void;
   setPriorElection: (v: boolean) => void;
@@ -99,6 +116,14 @@ export function applyScenario(
   setters.setRemovals(state.removals);
   setters.setFurnitureOn(state.furnitureOn);
   setters.setFurniture(state.furniture);
+  setters.setTenure(state.tenure);
+  setters.setLeaseYearsRemaining(state.leaseYearsRemaining);
+  setters.setGroundRentAnnual(state.groundRentAnnual);
+  setters.setDiscountedPrice(state.discountedPrice);
+  setters.setHelpToBuyOn(state.helpToBuyOn);
+  setters.setHelpToBuyResidual(state.helpToBuyResidual);
+  setters.setAuctionBuffer(state.auctionBuffer);
+  setters.setReplacingMainResidence(state.replacingMainResidence);
   setters.setCurrentShare(state.currentShare);
   setters.setTargetShare(state.targetShare);
   setters.setPriorElection(state.priorElection);

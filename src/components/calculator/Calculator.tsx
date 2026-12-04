@@ -16,6 +16,13 @@ import {
 } from "@/lib/tax";
 import { COPY, DEFAULTS } from "@/lib/defaults";
 import {
+  buildPackNotes,
+  PACK_DEFAULTS,
+  purchaseTypeShort,
+  resolveEquityPrice,
+  type Tenure,
+} from "@/lib/purchase-pack";
+import {
   createCompareVariant,
   computeScenarioTotals,
   type ScenarioState,
@@ -60,6 +67,28 @@ export default function Calculator() {
   const [removals, setRemovals] = useState<number>(DEFAULTS.removals);
   const [furnitureOn, setFurnitureOn] = useState(false);
   const [furniture, setFurniture] = useState<number>(DEFAULTS.furniture);
+  const [tenure, setTenure] = useState<Tenure>(PACK_DEFAULTS.tenure);
+  const [leaseYearsRemaining, setLeaseYearsRemaining] = useState<number>(
+    PACK_DEFAULTS.leaseYearsRemaining,
+  );
+  const [groundRentAnnual, setGroundRentAnnual] = useState<number>(
+    PACK_DEFAULTS.groundRentAnnual,
+  );
+  const [discountedPrice, setDiscountedPrice] = useState<number>(
+    PACK_DEFAULTS.discountedPrice,
+  );
+  const [helpToBuyOn, setHelpToBuyOn] = useState<boolean>(
+    PACK_DEFAULTS.helpToBuyOn,
+  );
+  const [helpToBuyResidual, setHelpToBuyResidual] = useState<number>(
+    PACK_DEFAULTS.helpToBuyResidual,
+  );
+  const [auctionBuffer, setAuctionBuffer] = useState<number>(
+    PACK_DEFAULTS.auctionBuffer,
+  );
+  const [replacingMainResidence, setReplacingMainResidence] = useState<boolean>(
+    PACK_DEFAULTS.replacingMainResidence,
+  );
 
   const [currentShare, setCurrentShare] = useState<number>(
     DEFAULTS.stairCurrentShare,
@@ -113,6 +142,14 @@ export default function Calculator() {
     setRemovals,
     setFurnitureOn,
     setFurniture,
+    setTenure,
+    setLeaseYearsRemaining,
+    setGroundRentAnnual,
+    setDiscountedPrice,
+    setHelpToBuyOn,
+    setHelpToBuyResidual,
+    setAuctionBuffer,
+    setReplacingMainResidence,
     setCurrentShare,
     setTargetShare,
     setPriorElection,
@@ -148,6 +185,14 @@ export default function Calculator() {
         removals,
         furnitureOn,
         furniture,
+        tenure,
+        leaseYearsRemaining,
+        groundRentAnnual,
+        discountedPrice,
+        helpToBuyOn,
+        helpToBuyResidual,
+        auctionBuffer,
+        replacingMainResidence,
         currentShare,
         targetShare,
         priorElection,
@@ -180,6 +225,14 @@ export default function Calculator() {
       removals,
       furnitureOn,
       furniture,
+      tenure,
+      leaseYearsRemaining,
+      groundRentAnnual,
+      discountedPrice,
+      helpToBuyOn,
+      helpToBuyResidual,
+      auctionBuffer,
+      replacingMainResidence,
       currentShare,
       targetShare,
       priorElection,
@@ -214,9 +267,16 @@ export default function Calculator() {
   const deferredPrice = useDeferredValue(price);
   const isStair = flow === "staircasing";
   const isShared = purchaseType === "shared_ownership";
-  const equityPrice = isShared
-    ? sharePrice(deferredPrice, sharePct)
-    : deferredPrice;
+  const isDiscounted =
+    purchaseType === "right_to_buy" || purchaseType === "right_to_acquire";
+  const isAuction = purchaseType === "auction";
+  const equityPrice = resolveEquityPrice({
+    purchaseType,
+    marketValue: deferredPrice,
+    sharePct,
+    discountedPrice,
+    sharePriceFn: sharePrice,
+  });
 
   const surveyCost =
     surveyType === "level2"
@@ -235,6 +295,8 @@ export default function Calculator() {
         sharePct,
         sharedMethod,
         nonUkResident,
+        discountedPrice,
+        replacingMainResidence,
       }),
     [
       deferredPrice,
@@ -244,6 +306,36 @@ export default function Calculator() {
       sharePct,
       sharedMethod,
       nonUkResident,
+      discountedPrice,
+      replacingMainResidence,
+    ],
+  );
+
+  const packNotes = useMemo(
+    () =>
+      buildPackNotes({
+        purchaseType,
+        tenure,
+        leaseYearsRemaining,
+        groundRentAnnual,
+        helpToBuyOn,
+        helpToBuyResidual,
+        replacingMainResidence,
+        buyerIsAdditional: buyerType === "additional",
+        marketValue: deferredPrice,
+        discountedPrice,
+      }),
+    [
+      purchaseType,
+      tenure,
+      leaseYearsRemaining,
+      groundRentAnnual,
+      helpToBuyOn,
+      helpToBuyResidual,
+      replacingMainResidence,
+      buyerType,
+      deferredPrice,
+      discountedPrice,
     ],
   );
 
@@ -279,6 +371,7 @@ export default function Calculator() {
   const furnitureCost = furnitureOn ? furniture : 0;
   const mortgageDue = rollMortgage ? 0 : mortgageFees;
   const stairMortgageDue = rollStairMortgage ? 0 : stairMortgage;
+  const auctionBuf = isAuction ? auctionBuffer : 0;
 
   const buyStack =
     buyTax.amount +
@@ -287,7 +380,8 @@ export default function Calculator() {
     surveyCost +
     mortgageDue +
     removals +
-    furnitureCost;
+    furnitureCost +
+    auctionBuf;
   const buyDayOne = deposit + buyStack;
 
   const stairFees =
@@ -356,6 +450,7 @@ export default function Calculator() {
       deferredPrice,
       nation,
       buyerType,
+      purchaseType,
       isShared,
       sharePct,
       equityPrice,
@@ -373,6 +468,15 @@ export default function Calculator() {
       furnitureOn,
       furniture,
       buyDayOne,
+      tenure,
+      discountedPrice,
+      isDiscounted,
+      isAuction,
+      auctionBuffer: auctionBuf,
+      helpToBuyOn,
+      helpToBuyResidual,
+      replacingMainResidence,
+      packLines: packNotes.lines,
     });
   }, [
     isStair,
@@ -394,6 +498,7 @@ export default function Calculator() {
     projection,
     stepSize,
     buyerType,
+    purchaseType,
     isShared,
     sharePct,
     equityPrice,
@@ -410,6 +515,15 @@ export default function Calculator() {
     furnitureOn,
     furniture,
     buyDayOne,
+    tenure,
+    discountedPrice,
+    isDiscounted,
+    isAuction,
+    auctionBuf,
+    helpToBuyOn,
+    helpToBuyResidual,
+    replacingMainResidence,
+    packNotes.lines,
   ]);
 
   const mailto = `mailto:?subject=${encodeURIComponent(
@@ -473,10 +587,17 @@ export default function Calculator() {
       : [
           NATIONS.find((n) => n.id === nation)?.label,
           BUYERS.find((b) => b.id === buyerType)?.label,
-          isShared ? `Shared ${sharePct}%` : "Standard",
+          isShared
+            ? `Shared ${sharePct}%`
+            : purchaseTypeShort(purchaseType),
+          !isShared && tenure === "leasehold" ? "Leasehold" : null,
           `${depositPct}% deposit`,
           landTaxLabel(nation),
+          replacingMainResidence && buyerType === "additional"
+            ? "Main residence relief"
+            : null,
           nonUkResident && nation === "england_ni" ? "Non-UK +2%" : null,
+          helpToBuyOn ? "HtB residual" : null,
         ]
   ).filter(Boolean) as string[];
 
@@ -569,6 +690,22 @@ export default function Calculator() {
               equityPrice={equityPrice}
               deferredPrice={deferredPrice}
               isShared={isShared}
+              tenure={tenure}
+              setTenure={setTenure}
+              leaseYearsRemaining={leaseYearsRemaining}
+              setLeaseYearsRemaining={setLeaseYearsRemaining}
+              groundRentAnnual={groundRentAnnual}
+              setGroundRentAnnual={setGroundRentAnnual}
+              discountedPrice={discountedPrice}
+              setDiscountedPrice={setDiscountedPrice}
+              helpToBuyOn={helpToBuyOn}
+              setHelpToBuyOn={setHelpToBuyOn}
+              helpToBuyResidual={helpToBuyResidual}
+              setHelpToBuyResidual={setHelpToBuyResidual}
+              auctionBuffer={auctionBuffer}
+              setAuctionBuffer={setAuctionBuffer}
+              replacingMainResidence={replacingMainResidence}
+              setReplacingMainResidence={setReplacingMainResidence}
               solicitor={solicitor}
               setSolicitor={setSolicitor}
               searches={searches}
@@ -634,7 +771,13 @@ export default function Calculator() {
               deposit={deposit}
               depositPct={depositPct}
               isShared={isShared}
+              isDiscounted={isDiscounted}
+              isAuction={isAuction}
               equityPrice={equityPrice}
+              auctionBuffer={auctionBuf}
+              helpToBuyOn={helpToBuyOn}
+              helpToBuyResidual={helpToBuyResidual}
+              packLines={packNotes.lines}
             />
           )}
 

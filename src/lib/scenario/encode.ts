@@ -4,6 +4,7 @@ import type {
   PurchaseType,
   SharedTaxMethod,
 } from "@/lib/tax";
+import type { Tenure } from "@/lib/purchase-pack";
 import type { FlowMode, SurveyType } from "@/components/calculator/types";
 import { createDefaultScenario } from "./defaults";
 import type { ScenarioState, SharePayload } from "./types";
@@ -32,6 +33,21 @@ const BUYER_FROM: Record<string, BuyerType> = {
   a: "additional",
 };
 
+const PT_TO: Record<PurchaseType, string> = {
+  standard: "st",
+  shared_ownership: "so",
+  right_to_buy: "rb",
+  right_to_acquire: "ra",
+  auction: "aq",
+};
+const PT_FROM: Record<string, PurchaseType> = {
+  st: "standard",
+  so: "shared_ownership",
+  rb: "right_to_buy",
+  ra: "right_to_acquire",
+  aq: "auction",
+};
+
 type Wire = Record<string, string | number | boolean>;
 
 function toWire(state: ScenarioState): Wire {
@@ -43,11 +59,40 @@ function toWire(state: ScenarioState): Wire {
     bt: BUYER_TO[state.buyerType],
   };
 
+  if (state.purchaseType !== "standard") {
+    w.pt = PT_TO[state.purchaseType];
+  }
   if (state.purchaseType === "shared_ownership") {
-    w.pt = "so";
     if (state.sharePct !== d.sharePct) w.sp = state.sharePct;
     if (state.sharedMethod === "market_value_election") w.sm = "mv";
   }
+  if (
+    state.purchaseType === "right_to_buy" ||
+    state.purchaseType === "right_to_acquire"
+  ) {
+    if (state.discountedPrice !== d.discountedPrice) {
+      w.disc = state.discountedPrice;
+    }
+  }
+  if (state.tenure === "leasehold") {
+    w.ten = "l";
+    if (state.leaseYearsRemaining !== d.leaseYearsRemaining) {
+      w.ly = state.leaseYearsRemaining;
+    }
+    if (state.groundRentAnnual !== d.groundRentAnnual) {
+      w.gr = state.groundRentAnnual;
+    }
+  }
+  if (state.helpToBuyOn) {
+    w.htb = true;
+    if (state.helpToBuyResidual !== d.helpToBuyResidual) {
+      w.htbr = state.helpToBuyResidual;
+    }
+  }
+  if (state.purchaseType === "auction" && state.auctionBuffer !== d.auctionBuffer) {
+    w.ab = state.auctionBuffer;
+  }
+  if (state.replacingMainResidence) w.rmr = true;
   if (state.nonUkResident) w.uk = true;
   if (state.depositPct !== d.depositPct) w.dp = state.depositPct;
   if (state.solicitor !== d.solicitor) w.sol = state.solicitor;
@@ -95,8 +140,9 @@ function fromWire(raw: unknown): ScenarioState {
   const flow: FlowMode = w.f === "s" ? "staircasing" : "buying";
   const nation: Nation = NATION_FROM[String(w.n)] ?? d.nation;
   const buyerType: BuyerType = BUYER_FROM[String(w.bt)] ?? d.buyerType;
-  const purchaseType: PurchaseType =
-    w.pt === "so" ? "shared_ownership" : "standard";
+  const ptRaw = w.pt === undefined ? "st" : String(w.pt);
+  // Back-compat: older shares omitted pt for standard; "so" was the only non-default.
+  const purchaseType: PurchaseType = PT_FROM[ptRaw] ?? d.purchaseType;
   const sharedMethod: SharedTaxMethod =
     w.sm === "mv" ? "market_value_election" : "stages";
   const surveyRaw = String(w.sv ?? d.surveyType);
@@ -104,6 +150,7 @@ function fromWire(raw: unknown): ScenarioState {
     surveyRaw === "level3" || surveyRaw === "none" || surveyRaw === "level2"
       ? surveyRaw
       : "level2";
+  const tenure: Tenure = w.ten === "l" ? "leasehold" : "freehold";
 
   return {
     flow,
@@ -123,6 +170,14 @@ function fromWire(raw: unknown): ScenarioState {
     removals: num(w.rem, d.removals),
     furnitureOn: bool(w.fo, false),
     furniture: num(w.fur, d.furniture),
+    tenure,
+    leaseYearsRemaining: num(w.ly, d.leaseYearsRemaining),
+    groundRentAnnual: num(w.gr, d.groundRentAnnual),
+    discountedPrice: num(w.disc, d.discountedPrice),
+    helpToBuyOn: bool(w.htb, false),
+    helpToBuyResidual: num(w.htbr, d.helpToBuyResidual),
+    auctionBuffer: num(w.ab, d.auctionBuffer),
+    replacingMainResidence: bool(w.rmr, false),
     currentShare: num(w.cs, d.currentShare),
     targetShare: num(w.ts, d.targetShare),
     priorElection: bool(w.pe, false),

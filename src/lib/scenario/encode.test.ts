@@ -85,6 +85,51 @@ const base = createDefaultScenario();
   assert(tB.dayOne > tA.dayOne, "election day-one higher");
 }
 
+// Round-trip RtB + leasehold + HtB + MDR
+{
+  const a = {
+    ...base,
+    purchaseType: "right_to_buy" as const,
+    discountedPrice: 250_000,
+    tenure: "leasehold" as const,
+    leaseYearsRemaining: 72,
+    groundRentAnnual: 300,
+    helpToBuyOn: true,
+    helpToBuyResidual: 35_000,
+    buyerType: "additional" as const,
+    replacingMainResidence: true,
+  };
+  const b = createCompareVariant(a);
+  assert(
+    b.discountedPrice !== a.discountedPrice,
+    "RtB variant should nudge discounted price",
+  );
+  const token = encodeSharePayload({ v: 1, a, b });
+  const decoded = decodeSharePayload(token);
+  assert(decoded!.a.purchaseType === "right_to_buy", "A RtB");
+  assert(decoded!.a.tenure === "leasehold", "A leasehold");
+  assert(decoded!.a.helpToBuyOn === true, "A HtB on");
+  assert(decoded!.a.replacingMainResidence === true, "A MDR");
+  assert(decoded!.a.discountedPrice === 250_000, "A discounted");
+}
+
+// Auction buffer in day-one totals
+{
+  const auction = {
+    ...base,
+    purchaseType: "auction" as const,
+    auctionBuffer: 1_500,
+    depositPct: 10,
+  };
+  const plain = { ...auction, purchaseType: "standard" as const, auctionBuffer: 0 };
+  const tA = computeScenarioTotals(auction);
+  const tB = computeScenarioTotals(plain);
+  assert(
+    tA.dayOne === tB.dayOne + 1_500,
+    "Auction buffer should lift day-one by £1,500",
+  );
+}
+
 // Bad token → null
 assert(decodeSharePayload("not-valid!!!") === null, "bad token null");
 assert(parseShareFromSearch("") === null, "empty search null");

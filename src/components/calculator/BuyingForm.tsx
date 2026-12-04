@@ -1,7 +1,16 @@
 import type { BuyerType, Nation, PurchaseType, SharedTaxMethod } from "@/lib/tax";
 import { landTaxLabel } from "@/lib/tax";
+import type { Tenure } from "@/lib/purchase-pack";
+import { purchaseTypeSideEffects } from "@/lib/purchase-pack";
 import { gbp, parseMoney } from "@/lib/format";
-import { BUYERS, NATIONS, PURCHASE_TYPES, SHARED_METHODS } from "./constants";
+import {
+  BUYERS,
+  NATIONS,
+  PURCHASE_TYPES,
+  SHARED_METHODS,
+  TENURE_OPTIONS,
+} from "./constants";
+import { ChoiceList } from "./ChoiceList";
 import { Field } from "./Field";
 import { FIELD_HELP } from "./fieldHelp";
 import { formatWhole } from "./formatters";
@@ -31,6 +40,22 @@ export type BuyingFormProps = {
   equityPrice: number;
   deferredPrice: number;
   isShared: boolean;
+  tenure: Tenure;
+  setTenure: (t: Tenure) => void;
+  leaseYearsRemaining: number;
+  setLeaseYearsRemaining: (n: number) => void;
+  groundRentAnnual: number;
+  setGroundRentAnnual: (n: number) => void;
+  discountedPrice: number;
+  setDiscountedPrice: (n: number) => void;
+  helpToBuyOn: boolean;
+  setHelpToBuyOn: (v: boolean) => void;
+  helpToBuyResidual: number;
+  setHelpToBuyResidual: (n: number) => void;
+  auctionBuffer: number;
+  setAuctionBuffer: (n: number) => void;
+  replacingMainResidence: boolean;
+  setReplacingMainResidence: (v: boolean) => void;
   solicitor: number;
   setSolicitor: (n: number) => void;
   searches: number;
@@ -71,6 +96,22 @@ export function BuyingForm(props: BuyingFormProps) {
     equityPrice,
     deferredPrice,
     isShared,
+    tenure,
+    setTenure,
+    leaseYearsRemaining,
+    setLeaseYearsRemaining,
+    groundRentAnnual,
+    setGroundRentAnnual,
+    discountedPrice,
+    setDiscountedPrice,
+    helpToBuyOn,
+    setHelpToBuyOn,
+    helpToBuyResidual,
+    setHelpToBuyResidual,
+    auctionBuffer,
+    setAuctionBuffer,
+    replacingMainResidence,
+    setReplacingMainResidence,
     solicitor,
     setSolicitor,
     searches,
@@ -89,23 +130,57 @@ export function BuyingForm(props: BuyingFormProps) {
     setFurniture,
   } = props;
 
+  const isDiscounted =
+    purchaseType === "right_to_buy" || purchaseType === "right_to_acquire";
+  const isAuction = purchaseType === "auction";
+  const showTenure = !isShared;
+  const depositBaseLabel = isShared
+    ? "share price"
+    : isDiscounted
+      ? "discounted price"
+      : "purchase price";
+
+  function onPurchaseTypeChange(next: PurchaseType) {
+    const side = purchaseTypeSideEffects(next, {
+      depositPct,
+      solicitor,
+      purchaseType,
+    });
+    setPurchaseType(next);
+    if (side.depositPct !== undefined) setDepositPct(side.depositPct);
+    if (side.solicitor !== undefined) setSolicitor(side.solicitor);
+    if (side.auctionBuffer !== undefined) setAuctionBuffer(side.auctionBuffer);
+  }
+
   return (
     <>
       <h2 className="panel-title">Your purchase</h2>
 
       <Field
-        label={isShared ? "Full market value" : "Current market value"}
-        info={isShared ? FIELD_HELP.fullMarketValue : FIELD_HELP.marketValue}
+        label={
+          isShared || isDiscounted ? "Full market value" : "Current market value"
+        }
+        info={
+          isShared || isDiscounted
+            ? FIELD_HELP.fullMarketValue
+            : FIELD_HELP.marketValue
+        }
         hint={
           isShared
             ? `Share price at ${sharePct}% is ${gbp(equityPrice)}. Live ${landTaxLabel(nation)} updates as you type.`
-            : `Live ${landTaxLabel(nation)} estimate updates as you type.`
+            : isDiscounted
+              ? `Discounted price ${gbp(discountedPrice)}. Tax estimate uses the discounted figure.`
+              : `Live ${landTaxLabel(nation)} estimate updates as you type.`
         }
       >
         <MoneyInput
           value={price}
           onChange={setPrice}
-          ariaLabel={isShared ? "Full market value" : "Current market value"}
+          ariaLabel={
+            isShared || isDiscounted
+              ? "Full market value"
+              : "Current market value"
+          }
         />
       </Field>
 
@@ -127,18 +202,77 @@ export function BuyingForm(props: BuyingFormProps) {
         />
       </Field>
 
+      {buyerType === "additional" ? (
+        <label className="check-row">
+          <input
+            type="checkbox"
+            checked={replacingMainResidence}
+            onChange={(e) => setReplacingMainResidence(e.target.checked)}
+          />
+          <span className="check-row-text">
+            Replacing my main residence (estimate without higher rates)
+            <InfoTip
+              label="Replacing main residence"
+              text={FIELD_HELP.replacingMainResidence}
+            />
+          </span>
+        </label>
+      ) : null}
+
       <Field
         label="Purchase type"
         info={FIELD_HELP.purchaseType}
-        hint="Shared ownership uses the initial share for deposit and (if paying in stages) for stamp."
+        hint="Pick the deal shape — deposit base, tax notes, and fee defaults follow."
       >
-        <Segmented
+        <ChoiceList
           options={PURCHASE_TYPES}
           value={purchaseType}
-          onChange={setPurchaseType}
+          onChange={onPurchaseTypeChange}
           ariaLabel="Purchase type"
         />
       </Field>
+
+      {showTenure ? (
+        <Field
+          label="Tenure"
+          info={FIELD_HELP.tenure}
+          hint={
+            tenure === "leasehold"
+              ? "Ground rent and remaining term are cost notes — not a full lease valuation."
+              : "Freehold: no ground-rent note in this estimate."
+          }
+        >
+          <Segmented
+            options={TENURE_OPTIONS}
+            value={tenure}
+            onChange={setTenure}
+            ariaLabel="Tenure"
+          />
+        </Field>
+      ) : null}
+
+      {showTenure && tenure === "leasehold" ? (
+        <div className="split-row">
+          <Field label="Lease years left" info={FIELD_HELP.leaseYears}>
+            <NumericDraftInput
+              value={leaseYearsRemaining}
+              onChange={(n) =>
+                setLeaseYearsRemaining(Math.min(999, Math.max(0, n)))
+              }
+              ariaLabel="Lease years remaining"
+              formatDisplay={formatWhole}
+              parse={parseMoney}
+            />
+          </Field>
+          <Field label="Ground rent / yr" info={FIELD_HELP.groundRent}>
+            <MoneyInput
+              value={groundRentAnnual}
+              onChange={setGroundRentAnnual}
+              ariaLabel="Annual ground rent"
+            />
+          </Field>
+        </div>
+      ) : null}
 
       {isShared ? (
         <>
@@ -168,6 +302,34 @@ export function BuyingForm(props: BuyingFormProps) {
         </>
       ) : null}
 
+      {isDiscounted ? (
+        <Field
+          label="Discounted purchase price"
+          info={FIELD_HELP.discountedPrice}
+          hint={`Deposit and ${landTaxLabel(nation)} use ${gbp(discountedPrice)} (not full MV ${gbp(deferredPrice)}).`}
+        >
+          <MoneyInput
+            value={discountedPrice}
+            onChange={setDiscountedPrice}
+            ariaLabel="Discounted purchase price"
+          />
+        </Field>
+      ) : null}
+
+      {isAuction ? (
+        <Field
+          label="Auction buffer"
+          info={FIELD_HELP.auctionBuffer}
+          hint="Added to day-one cash. Auctions usually need ~10% deposit on exchange day."
+        >
+          <MoneyInput
+            value={auctionBuffer}
+            onChange={setAuctionBuffer}
+            ariaLabel="Auction buffer"
+          />
+        </Field>
+      ) : null}
+
       {nation === "england_ni" ? (
         <label className="check-row">
           <input
@@ -182,10 +344,35 @@ export function BuyingForm(props: BuyingFormProps) {
         </label>
       ) : null}
 
+      <label className="check-row">
+        <input
+          type="checkbox"
+          checked={helpToBuyOn}
+          onChange={(e) => setHelpToBuyOn(e.target.checked)}
+        />
+        <span className="check-row-text">
+          Help to Buy / equity loan residual to note
+          <InfoTip label="Help to Buy residual" text={FIELD_HELP.helpToBuy} />
+        </span>
+      </label>
+      {helpToBuyOn ? (
+        <Field
+          label="Equity loan residual"
+          info={FIELD_HELP.helpToBuy}
+          hint="Shown as a cash note under the stack — not added to day-one purchase cash."
+        >
+          <MoneyInput
+            value={helpToBuyResidual}
+            onChange={setHelpToBuyResidual}
+            ariaLabel="Help to Buy equity loan residual"
+          />
+        </Field>
+      ) : null}
+
       <Field
         label="Deposit"
         info={FIELD_HELP.deposit}
-        hint={`Your deposit is ${gbp(deposit)} (${depositPct}% of ${isShared ? "share price" : "purchase price"}).`}
+        hint={`Your deposit is ${gbp(deposit)} (${depositPct}% of ${depositBaseLabel}).`}
       >
         <div className="split-row">
           <NumericDraftInput

@@ -10,7 +10,21 @@ export const FIELD_HELP = {
   buyerType:
     "First-time = never owned before (relief may apply). Next home = replacing your main home. Additional = second home or buy-to-let rates.",
   purchaseType:
-    "Standard = buying the whole home. Shared ownership = you buy a % now and rent the rest from a housing association.",
+    "How you’re buying: standard freehold/leasehold, shared ownership, Right to Buy / Acquire, or auction. Each changes deposit, tax notes, or fee defaults.",
+  tenure:
+    "Freehold = you own the building and land. Leasehold = you own the property for a fixed term and usually pay ground rent / service charge.",
+  leaseYears:
+    "Years left on the lease. Short leases (often under ~80 years) can be harder to mortgage and cost more to extend — this is a note, not a valuation.",
+  groundRent:
+    "Annual ground rent on the lease. Escalating or high ground rent can affect lenders — confirm the lease terms with your solicitor.",
+  discountedPrice:
+    "The price you actually pay after the Right to Buy / Right to Acquire discount. Stamp / land tax is estimated on this figure.",
+  helpToBuy:
+    "Remaining Help to Buy (or similar) equity loan. Shown as a cash note only — not a full redemption, interest, or staircasing calc.",
+  auctionBuffer:
+    "Extra day-one cash for auction pace: survey gaps, buildings insurance from exchange, and moving under pressure.",
+  replacingMainResidence:
+    "If you’re replacing your only or main home, higher rates may not apply (or can be reclaimed). Time limits apply — confirm with your solicitor.",
   initialShare:
     "The percentage you buy on day one. Deposit and (if paying stamp in stages) tax are based on this share’s price.",
   sharedMethod:
@@ -18,7 +32,7 @@ export const FIELD_HELP = {
   nonUkResident:
     "England & NI only. Non-UK residents usually pay an extra 2% SDLT surcharge on the taxable amount.",
   deposit:
-    "Cash you put down on completion. Shown as £ and % of purchase price (or share price for shared ownership).",
+    "Cash you put down on completion. Shown as £ and % of purchase price (or share / discounted price where relevant). Auctions often need ~10% on the day.",
   solicitor:
     "Legal fees to transfer the title and deal with the lender. Quotes often exclude searches and bank transfer fees.",
   searches:

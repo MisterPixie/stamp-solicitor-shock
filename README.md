@@ -7,6 +7,7 @@ Built with **Next.js (App Router)** · Deployed on **Vercel** · Design patterns
 ## Code layout (SOLID-ish)
 
 - `src/lib/tax/` — tax domain: types, rates, regimes, purchase estimate, staircasing (barrel: `@/lib/tax`)
+- `src/lib/purchase-pack/` — tenure / RtB / auction / HtB notes + defaults (kept out of the tax engine)
 - `src/lib/scenario/` — share/compare: encode-decode URL payloads, scenario totals, A/B variants
 - `src/components/calculator/` — UI: inputs, buying/staircasing forms, results, compare panel, share controls
 - `src/components/Calculator.tsx` — public re-export for the page
@@ -14,7 +15,12 @@ Built with **Next.js (App Router)** · Deployed on **Vercel** · Design patterns
 ## Features
 
 - Purchase price / market value, nation (England & NI / Scotland / Wales), buyer type, deposit %
-- Purchase type: **standard** or **shared ownership** (initial share % + stages vs market-value election)
+- Purchase-type pack: **standard**, **shared ownership**, **Right to Buy**, **Right to Acquire**, **auction**
+- Tenure notes: freehold / leasehold (remaining term + ground rent as cost notes, not a lease engine)
+- RtB / RtA: tax on **discounted** consideration (eligibility / caps not validated)
+- Help to Buy equity loan residual as a cash **note** (not a full redemption calc)
+- Auction: ~10% deposit nudge, faster solicitor default, editable auction buffer in day-one
+- Additional dwellings: **replacing main residence** relief toggle (estimate at main / next-home rates)
 - Optional England & NI **non-UK resident +2%** surcharge
 - SDLT / LBTT / LTT estimates (incl. additional-property / ADS / higher rates)
 - Editable solicitor, searches, survey (L2/L3), mortgage fees (optional roll-in), removals, furniture
@@ -22,6 +28,14 @@ Built with **Next.js (App Router)** · Deployed on **Vercel** · Design patterns
 - **Scenario compare:** side-by-side A/B deals (e.g. SO stages vs MV election, or two staircase steps)
 - **Shareable URL:** inputs encoded in `?s=` (no account) — Copy link restores the same scenario
 - Mobile-first single page; estimates only (not tax or legal advice)
+
+## Purchase-type pack assumptions (MVP)
+
+- **Leasehold notes:** remaining term + annual ground rent are informational only — no lease extension / marriage-value model.
+- **Right to Buy / Right to Acquire:** stamp / land tax estimated on the discounted price paid; full market value is shown for context. Discount eligibility, caps, and cost floors are not checked.
+- **Help to Buy residual:** outstanding equity loan shown as a muted stack note — not added to day-one purchase cash and not a redemption / interest engine.
+- **Auction:** deposit defaults toward 10% and solicitor toward a faster-conveyancing figure when you switch into auction; buffer is included in day-one cash.
+- **Replacing main residence:** when buyer type is Additional, the toggle estimates tax at next-home / main rates. Reclaim windows and formal claims are out of scope.
 
 ## Shared ownership assumptions (MVP)
 

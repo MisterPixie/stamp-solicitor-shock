@@ -186,4 +186,53 @@ assert(
   assert(got === expected, `England staircasing 50→100 should be £${expected}, got £${got}`);
 }
 
+// Right to Buy: tax on discounted consideration (not full MV)
+{
+  const full = estimateLandTax({
+    marketValue: 350_000,
+    nation: "england_ni",
+    buyerType: "next_home",
+    purchaseType: "standard",
+  });
+  const rtb = estimateLandTax({
+    marketValue: 350_000,
+    nation: "england_ni",
+    buyerType: "next_home",
+    purchaseType: "right_to_buy",
+    discountedPrice: 280_000,
+  });
+  assert(
+    rtb.taxableConsideration === 280_000,
+    "RtB taxable consideration should be discounted price",
+  );
+  assert(
+    rtb.amount ===
+      estimateLandTax(280_000, "england_ni", "next_home").amount,
+    "RtB tax should match standard tax on discounted price",
+  );
+  assert(rtb.amount < full.amount, "RtB tax should be below full-MV tax");
+}
+
+// Replacing main residence: additional buyer → next-home rates
+{
+  const higher = estimateLandTax({
+    marketValue: 300_000,
+    nation: "england_ni",
+    buyerType: "additional",
+  });
+  const relief = estimateLandTax({
+    marketValue: 300_000,
+    nation: "england_ni",
+    buyerType: "additional",
+    replacingMainResidence: true,
+  });
+  const next = estimateLandTax(300_000, "england_ni", "next_home");
+  assert(higher.amount === 20_000, "Additional £300k should be £20,000");
+  assert(
+    relief.amount === next.amount,
+    "Replacing main residence should match next-home tax",
+  );
+  assert(relief.amount < higher.amount, "Relief should cut higher rates");
+}
+
 console.log("All tax sanity checks passed.");
