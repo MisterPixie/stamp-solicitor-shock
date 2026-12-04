@@ -3,11 +3,15 @@ export const instant = false;
 import { requirePartnerSession } from "@/lib/auth/guards";
 import {
   firmHasActiveSubscription,
+  listFirmMembers,
   monthlyTotalGbp,
   PRICING,
 } from "@/lib/billing";
+import { partnerNav } from "@/lib/partner/nav";
 import { PortalShell } from "@/components/marketplace/PortalShell";
 import { BillingActions } from "@/components/partner/BillingActions";
+import { InviteMemberForm } from "@/components/partner/InviteMemberForm";
+import { MemberList } from "@/components/partner/MemberList";
 
 export default async function PartnerBillingPage({
   searchParams,
@@ -17,21 +21,21 @@ export default async function PartnerBillingPage({
   const params = await searchParams;
   const { session, firm, membershipRole } = await requirePartnerSession();
   const active = firmHasActiveSubscription(firm.stripeSubscriptionStatus);
+  const members = await listFirmMembers(firm.id);
+  const seatsUsed = members.length;
+  const monthly = monthlyTotalGbp(firm.seatLimit);
 
   return (
     <PortalShell
       title={firm.name}
       email={session.user.email}
-      nav={[
-        { href: "/partner", label: "Browse leads" },
-        { href: "/partner/billing", label: "Billing & seats" },
-      ]}
+      nav={partnerNav()}
     >
       <header className="portal-header">
         <h1>Billing & seats</h1>
         <p>
-          Monthly firm subscription — unlimited contact requests. Not charged
-          per intro.
+          Firm plan via Stripe — unlimited contact requests. Seats are billed
+          separately; members consume a seat.
         </p>
       </header>
 
@@ -42,29 +46,37 @@ export default async function PartnerBillingPage({
         </p>
       ) : null}
 
-      <section className="portal-section pricing-card">
-        <h2>Plan</h2>
-        <ul className="pricing-list">
-          <li>
-            Firm plan: <strong>£{PRICING.firmMonthlyGbp}/mo</strong> (includes{" "}
-            {PRICING.includedSeats} seat)
-          </li>
-          <li>
-            Extra seats: <strong>£{PRICING.seatMonthlyGbp}/mo</strong> each
-          </li>
-          <li>
-            Current seats: <strong>{firm.seatLimit}</strong> → about{" "}
-            <strong>£{monthlyTotalGbp(firm.seatLimit)}/mo</strong>
-          </li>
-          <li>
-            Status:{" "}
-            <strong>
+      <section className="portal-section plan-summary">
+        <div className="plan-summary-grid">
+          <div className="plan-stat">
+            <span className="plan-stat-label">Plan</span>
+            <strong className="plan-stat-value">
+              £{PRICING.firmMonthlyGbp}/mo
+            </strong>
+            <span className="plan-stat-hint">
+              Includes {PRICING.includedSeats} seat
+            </span>
+          </div>
+          <div className="plan-stat">
+            <span className="plan-stat-label">Seats</span>
+            <strong className="plan-stat-value">
+              {seatsUsed}/{firm.seatLimit}
+            </strong>
+            <span className="plan-stat-hint">
+              Extra £{PRICING.seatMonthlyGbp}/mo each
+            </span>
+          </div>
+          <div className="plan-stat">
+            <span className="plan-stat-label">Est. total</span>
+            <strong className="plan-stat-value">£{monthly}/mo</strong>
+            <span className="plan-stat-hint">
+              Status:{" "}
               {active
                 ? firm.stripeSubscriptionStatus
                 : firm.stripeSubscriptionStatus || "not subscribed"}
-            </strong>
-          </li>
-        </ul>
+            </span>
+          </div>
+        </div>
 
         {membershipRole === "owner" ? (
           <BillingActions
@@ -74,6 +86,22 @@ export default async function PartnerBillingPage({
         ) : (
           <p className="muted">Only the firm owner can change billing.</p>
         )}
+      </section>
+
+      <section className="portal-section members-card">
+        <div className="members-card-head">
+          <h2>Team members</h2>
+          <p className="muted">
+            Invite by email to assign a seat. Buy extra seats in Stripe first if
+            you&apos;re full.
+          </p>
+        </div>
+        <MemberList members={members} />
+        <InviteMemberForm
+          seatsUsed={seatsUsed}
+          seatLimit={firm.seatLimit}
+          disabled={membershipRole !== "owner"}
+        />
       </section>
     </PortalShell>
   );

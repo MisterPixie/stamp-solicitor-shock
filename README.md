@@ -32,8 +32,9 @@ Built with **Next.js (App Router)** · Deployed on **Vercel** · Design patterns
 - Editable solicitor, searches, survey (L2/L3), mortgage fees (optional roll-in), removals, furniture
 - Live day-one cash total + printable summary
 - **Anonymised lead marketplace:** buyers list a deal (email required, phone optional); partners browse masked leads and request contact; buyers approve/decline via magic-link inbox (`/inbox`)
-- **Partner portal** (`/partner`): browse leads, request contact (unlimited while subscribed), billing & seats
-- **Billing:** Stripe Checkout + Customer Portal — monthly firm plan (£79 placeholder) + extra seats (£29)
+- **Partner portal** (`/partner`): browse anonymised leads; request contact (unlimited while subscribed)
+- **Billing & seats** (`/partner/billing`): Stripe firm plan + seats; invite members by email (consumes a seat)
+- **Demo previews:** `/demo/partner`, `/demo/partner/billing`, `/demo/inbox` (sample data, no DB)
 - **UTM attribution** still captured on submit for ops; open email-forward to partners is retired
 - **Scenario compare:** side-by-side A/B deals (e.g. SO stages vs MV election, or two staircase steps)
 - **Shareable URL:** inputs encoded in `?s=` (no account) — Copy link restores the same scenario
@@ -94,7 +95,8 @@ Sample-data previews so you can see the marketplace without env vars:
 | --- | --- |
 | `/` | Calculator + anonymised lead CTA |
 | `/demo/inbox` | Buyer contact-request inbox (approve / decline) |
-| `/demo/partner` | Partner anonymised leads + seats billing strip |
+| `/demo/partner` | Partner anonymised leads browse |
+| `/demo/partner/billing` | Billing, seats, and invite members |
 
 `noindex` on the demo routes. Actions that hit APIs will fail until real env is wired.
 

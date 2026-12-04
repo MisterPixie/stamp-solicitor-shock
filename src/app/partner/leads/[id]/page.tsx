@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requirePartnerSession } from "@/lib/auth/guards";
 import { getPartnerLeadView } from "@/lib/marketplace";
+import { partnerNav } from "@/lib/partner/nav";
 import { PortalShell } from "@/components/marketplace/PortalShell";
 import { RequestContactButton } from "@/components/partner/RequestContactButton";
 
@@ -21,10 +22,7 @@ export default async function PartnerLeadPage({
     <PortalShell
       title={firm.name}
       email={session.user.email}
-      nav={[
-        { href: "/partner", label: "Browse leads" },
-        { href: "/partner/billing", label: "Billing & seats" },
-      ]}
+      nav={partnerNav()}
     >
       <p className="portal-back">
         <Link href="/partner">← All leads</Link>

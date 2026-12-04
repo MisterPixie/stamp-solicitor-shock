@@ -1,9 +1,6 @@
 import { DemoPortalShell } from "@/components/marketplace/DemoPortalShell";
 import { BuyerInboxList } from "@/components/inbox/BuyerInboxList";
-import {
-  DEMO_BUYER_EMAIL,
-  demoInboxItems,
-} from "@/lib/demo/sample-data";
+import { DEMO_BUYER_EMAIL, demoInboxItems } from "@/lib/demo/sample-data";
 
 export const metadata = {
   title: "Demo · Buyer inbox",
