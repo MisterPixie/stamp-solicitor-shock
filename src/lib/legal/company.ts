@@ -8,8 +8,7 @@ function envOr(key: string, fallback: string): string {
 /**
  * Operator / contact details for legal pages, footers, and related copy.
  *
- * Override via env (see `.env.example`) so Ryan can set real entity details
- * without another code change:
+ * Override via env (see `.env.example`) — same keys on Vercel Production/Preview:
  * - LEGAL_ENTITY_NAME
  * - LEGAL_ADDRESS
  * - LEGAL_CONTACT_EMAIL
@@ -19,26 +18,19 @@ function envOr(key: string, fallback: string): string {
  */
 const contactEmail = envOr(
   "LEGAL_CONTACT_EMAIL",
-  envOr("LEAD_NOTIFY_EMAIL", "ryan@example.com"),
+  envOr("LEAD_NOTIFY_EMAIL", "support@cashbeforekeys.co.uk"),
 );
 
 export const LEGAL_COMPANY = {
   productName: SITE_NAME,
   /** Trading / brand name shown to users. */
   tradingAs: SITE_NAME,
-  /**
-   * Legal / operating entity. Interim default until incorporation details land.
-   */
-  operatorName: envOr(
-    "LEGAL_ENTITY_NAME",
-    "Cash Before Keys (trading name pending)",
-  ),
-  /**
-   * Registered office / service address.
-   */
+  /** Legal / operating entity (The Wright Network). */
+  operatorName: envOr("LEGAL_ENTITY_NAME", "The Wright Network"),
+  /** Registered office / service address. */
   registeredAddress: envOr(
     "LEGAL_ADDRESS",
-    "United Kingdom — registered office address pending",
+    "71-75 Shelton Street, Covent Garden, London WC2H 9JQ",
   ),
   /**
    * Company number if/when incorporated (optional env).
