@@ -17,6 +17,7 @@ export function gbpExact(n: number): string {
 
 export function parseMoney(raw: string): number {
   const cleaned = raw.replace(/[^0-9.]/g, "");
+  if (cleaned === "" || cleaned === ".") return 0;
   const n = Number(cleaned);
   return Number.isFinite(n) ? n : 0;
 }

@@ -1,6 +1,12 @@
 "use client";
 
-import { useMemo, useState, useDeferredValue, startTransition } from "react";
+import {
+  useMemo,
+  useState,
+  useDeferredValue,
+  startTransition,
+  useEffect,
+} from "react";
 import {
   BuyerType,
   Nation,
@@ -26,6 +32,17 @@ const BUYERS: { id: BuyerType; label: string }[] = [
   { id: "additional", label: "Additional" },
 ];
 
+function formatWhole(n: number): string {
+  if (!Number.isFinite(n) || n === 0) return "";
+  return Math.round(n).toLocaleString("en-GB");
+}
+
+function formatPct(n: number): string {
+  if (!Number.isFinite(n) || n === 0) return "";
+  // Keep one decimal when needed (e.g. 10.5)
+  return Number.isInteger(n) ? String(n) : String(Math.round(n * 10) / 10);
+}
+
 function Field({
   label,
   hint,
@@ -44,6 +61,79 @@ function Field({
   );
 }
 
+/** Draft-string numeric input: typing over 0 replaces instead of appending. */
+function NumericDraftInput({
+  value,
+  onChange,
+  ariaLabel,
+  formatDisplay,
+  parse,
+  inputMode = "numeric",
+  prefix,
+  suffix,
+  className,
+}: {
+  value: number;
+  onChange: (n: number) => void;
+  ariaLabel: string;
+  formatDisplay: (n: number) => string;
+  parse: (raw: string) => number;
+  inputMode?: "numeric" | "decimal";
+  prefix?: string;
+  suffix?: string;
+  className?: string;
+}) {
+  const [focused, setFocused] = useState(false);
+  const [draft, setDraft] = useState(() => formatDisplay(value));
+
+  useEffect(() => {
+    if (!focused) setDraft(formatDisplay(value));
+  }, [value, focused, formatDisplay]);
+
+  function commitDraft(raw: string) {
+    setDraft(raw);
+    onChange(parse(raw));
+  }
+
+  return (
+    <div className={`money-input ${className ?? ""}`.trim()}>
+      {prefix ? <span aria-hidden>{prefix}</span> : null}
+      <input
+        type="text"
+        inputMode={inputMode}
+        aria-label={ariaLabel}
+        value={focused ? draft : formatDisplay(value)}
+        onFocus={(e) => {
+          setFocused(true);
+          // Show blank for zero so the first digit replaces, not appends
+          const next = value === 0 ? "" : formatDisplay(value);
+          setDraft(next);
+          // Select-all so typing replaces an existing amount
+          requestAnimationFrame(() => e.target.select());
+        }}
+        onBlur={() => {
+          setFocused(false);
+          setDraft(formatDisplay(value));
+        }}
+        onChange={(e) => {
+          const raw = e.target.value;
+          const digits = raw.replace(/[^0-9.]/g, "");
+          // Strip leading zeros when typing over a zero (e.g. "05" → "5")
+          if (
+            (draft === "" || draft === "0" || value === 0) &&
+            /^0+[1-9]/.test(digits)
+          ) {
+            commitDraft(digits.replace(/^0+/, ""));
+            return;
+          }
+          commitDraft(raw);
+        }}
+      />
+      {suffix ? <span aria-hidden>{suffix}</span> : null}
+    </div>
+  );
+}
+
 function MoneyInput({
   value,
   onChange,
@@ -54,16 +144,14 @@ function MoneyInput({
   ariaLabel: string;
 }) {
   return (
-    <div className="money-input">
-      <span aria-hidden>£</span>
-      <input
-        type="text"
-        inputMode="numeric"
-        aria-label={ariaLabel}
-        value={value ? value.toLocaleString("en-GB") : ""}
-        onChange={(e) => onChange(parseMoney(e.target.value))}
-      />
-    </div>
+    <NumericDraftInput
+      value={value}
+      onChange={onChange}
+      ariaLabel={ariaLabel}
+      formatDisplay={formatWhole}
+      parse={parseMoney}
+      prefix="£"
+    />
   );
 }
 
@@ -275,35 +363,37 @@ export default function Calculator() {
             hint={`Your deposit is ${gbp(deposit)} (${depositPct}% of price).`}
           >
             <div className="split-row">
-              <div className="money-input">
-                <span aria-hidden>£</span>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  aria-label="Deposit amount"
-                  value={deposit ? deposit.toLocaleString("en-GB") : ""}
-                  onChange={(e) => {
-                    const amt = parseMoney(e.target.value);
-                    if (price > 0) {
-                      setDepositPct(
-                        Math.min(100, Math.round((amt / price) * 1000) / 10),
-                      );
-                    }
-                  }}
-                />
-              </div>
-              <div className="money-input pct">
-                <input
-                  type="number"
-                  min={0}
-                  max={100}
-                  step={0.5}
-                  aria-label="Deposit percent"
-                  value={depositPct}
-                  onChange={(e) => setDepositPct(Number(e.target.value) || 0)}
-                />
-                <span aria-hidden>%</span>
-              </div>
+              <NumericDraftInput
+                value={deposit}
+                onChange={(amt) => {
+                  if (price > 0) {
+                    setDepositPct(
+                      Math.min(100, Math.round((amt / price) * 1000) / 10),
+                    );
+                  }
+                }}
+                ariaLabel="Deposit amount"
+                formatDisplay={formatWhole}
+                parse={parseMoney}
+                prefix="£"
+              />
+              <NumericDraftInput
+                value={depositPct}
+                onChange={(pct) =>
+                  setDepositPct(Math.min(100, Math.max(0, pct)))
+                }
+                ariaLabel="Deposit percent"
+                formatDisplay={formatPct}
+                parse={(raw) => {
+                  const cleaned = raw.replace(/[^0-9.]/g, "");
+                  if (cleaned === "" || cleaned === ".") return 0;
+                  const n = Number(cleaned);
+                  return Number.isFinite(n) ? n : 0;
+                }}
+                inputMode="decimal"
+                suffix="%"
+                className="pct"
+              />
             </div>
           </Field>
 
