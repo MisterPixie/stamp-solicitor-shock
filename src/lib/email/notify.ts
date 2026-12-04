@@ -1,0 +1,132 @@
+import { Resend } from "resend";
+import { eq } from "drizzle-orm";
+import { getDb, firmMembers, users } from "@/db";
+import { appBaseUrl } from "@/lib/billing/stripe";
+
+function resendClient() {
+  const key = process.env.AUTH_RESEND_KEY || process.env.RESEND_API_KEY;
+  if (!key) return null;
+  return new Resend(key);
+}
+
+function fromAddress() {
+  return (
+    process.env.EMAIL_FROM ||
+    process.env.AUTH_EMAIL_FROM ||
+    "Stamp + Solicitor Shock <onboarding@resend.dev>"
+  );
+}
+
+async function sendEmail(opts: {
+  to: string | string[];
+  subject: string;
+  text: string;
+}) {
+  const client = resendClient();
+  if (!client) {
+    if (process.env.NODE_ENV !== "production") {
+      console.info("[email:dev]", opts.subject, opts.to);
+      return;
+    }
+    console.warn("[email] Resend not configured; skipped", opts.subject);
+    return;
+  }
+  const { error } = await client.emails.send({
+    from: fromAddress(),
+    to: Array.isArray(opts.to) ? opts.to : [opts.to],
+    subject: opts.subject,
+    text: opts.text,
+  });
+  if (error) {
+    console.error("[email] Resend error", error);
+  }
+}
+
+export async function sendBuyerLeadConfirmation(opts: {
+  to: string;
+  name: string;
+  leadId: string;
+}) {
+  const base = appBaseUrl();
+  const first = opts.name.split(" ")[0] || "there";
+  await sendEmail({
+    to: opts.to,
+    subject: "Your quote request is in — Stamp + Solicitor Shock",
+    text: [
+      `Hi ${first},`,
+      "",
+      "We've listed your deal anonymously for partner conveyancers and solicitors.",
+      "They can request your contact details — you approve or decline each firm.",
+      "",
+      `Open your inbox (magic link): ${base}/login?callbackUrl=/inbox`,
+      "",
+      "We never share your email or phone until you approve a firm.",
+      "",
+      "— Stamp + Solicitor Shock",
+    ].join("\n"),
+  });
+}
+
+export async function sendBuyerContactRequestNotice(opts: {
+  to: string;
+  buyerName: string;
+  firmName: string;
+  leadId: string;
+}) {
+  const base = appBaseUrl();
+  const first = opts.buyerName.split(" ")[0] || "there";
+  await sendEmail({
+    to: opts.to,
+    subject: `${opts.firmName} wants to contact you`,
+    text: [
+      `Hi ${first},`,
+      "",
+      `${opts.firmName} requested access to your contact details for your quote lead.`,
+      "",
+      `Approve or decline: ${base}/login?callbackUrl=/inbox`,
+      "",
+      "— Stamp + Solicitor Shock",
+    ].join("\n"),
+  });
+}
+
+export async function sendPartnerApprovalNotice(opts: {
+  firmId: string;
+  firmName: string;
+  leadId: string;
+  buyerName: string;
+  buyerEmail: string;
+  buyerPhone: string | null;
+  postcode: string;
+}) {
+  const db = getDb();
+  const members = await db
+    .select({ email: users.email })
+    .from(firmMembers)
+    .innerJoin(users, eq(firmMembers.userId, users.id))
+    .where(eq(firmMembers.firmId, opts.firmId));
+
+  const emails = members
+    .map((m) => m.email)
+    .filter((e): e is string => Boolean(e));
+
+  if (!emails.length) return;
+
+  const base = appBaseUrl();
+  await sendEmail({
+    to: emails,
+    subject: `Contact approved — ${opts.buyerName} (${opts.postcode})`,
+    text: [
+      `Good news — the buyer approved ${opts.firmName}.`,
+      "",
+      `Name: ${opts.buyerName}`,
+      `Email: ${opts.buyerEmail}`,
+      `Phone: ${opts.buyerPhone || "(not provided)"}`,
+      `Postcode: ${opts.postcode}`,
+      "",
+      `Lead: ${base}/partner/leads/${opts.leadId}`,
+      "",
+      "— Stamp + Solicitor Shock",
+    ].join("\n"),
+  });
+}

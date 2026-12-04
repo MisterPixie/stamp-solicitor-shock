@@ -1747,3 +1747,359 @@ a {
   color: var(--ink);
   border-color: var(--ink);
 }
+/* —— Marketplace portals (Mobbin: Dub/Zillow list + Acctual approve) —— */
+.portal-page {
+  width: min(440px, calc(100% - 2rem));
+  margin: 3rem auto;
+  position: relative;
+  z-index: 1;
+  animation: rise 0.55s ease both;
+}
+
+.portal-fine {
+  margin-top: 1.25rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.portal-fine a {
+  color: var(--teal-deep);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.portal-card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.5rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.portal-title {
+  margin: 0;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 1.65rem;
+  letter-spacing: -0.02em;
+}
+
+.portal-copy {
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.5;
+}
+
+.portal-shell {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+.portal-nav {
+  background: color-mix(in oklab, var(--card) 92%, var(--teal) 8%);
+  border-right: 1px solid var(--line);
+  padding: 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.portal-brand {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  text-decoration: none;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+.portal-nav-label {
+  margin: 0.5rem 0 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.portal-nav nav {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.portal-nav-link {
+  padding: 0.55rem 0.7rem;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--ink-soft);
+}
+
+.portal-nav-link:hover {
+  background: color-mix(in oklab, var(--shock) 35%, transparent);
+  color: var(--ink);
+}
+
+.portal-nav-foot {
+  margin-top: auto;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.portal-email {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.portal-main {
+  padding: 1.75rem 1.5rem 3rem;
+  width: min(960px, 100%);
+}
+
+.portal-header h1 {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  letter-spacing: -0.02em;
+}
+
+.portal-header p {
+  margin: 0 0 1.5rem;
+  color: var(--ink-soft);
+  max-width: 52ch;
+  line-height: 1.5;
+}
+
+.portal-empty {
+  padding: 2rem 1.25rem;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius);
+  text-align: center;
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  background: color-mix(in oklab, var(--card) 80%, white);
+}
+
+.portal-empty.inline {
+  text-align: left;
+  justify-items: start;
+}
+
+.portal-section {
+  margin-top: 1.5rem;
+}
+
+.portal-section h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+}
+
+.portal-back {
+  margin: 0 0 1rem;
+}
+
+.portal-back a {
+  color: var(--teal-deep);
+  font-weight: 600;
+}
+
+.lead-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+}
+
+.lead-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.lead-table th,
+.lead-table td {
+  padding: 0.85rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.lead-table th {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  background: color-mix(in oklab, var(--paper) 70%, white);
+}
+
+.lead-table tr:last-child td {
+  border-bottom: none;
+}
+
+.lead-table a {
+  color: var(--teal-deep);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.inbox-list {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.inbox-lead {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  padding: 1.1rem 1.2rem;
+}
+
+.inbox-lead-meta h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.15rem;
+}
+
+.inbox-lead-meta p {
+  margin: 0 0 0.85rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.request-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+
+.request-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.request-msg {
+  margin: 0.35rem 0 0;
+  font-size: 0.88rem;
+  color: var(--ink-soft);
+}
+
+.request-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.status-pending {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+
+.status-approved {
+  background: color-mix(in oklab, var(--shock) 45%, white);
+  color: var(--shock-ink);
+}
+
+.status-declined {
+  background: color-mix(in oklab, var(--line) 70%, white);
+  color: var(--muted);
+}
+
+.contact-dl {
+  display: grid;
+  gap: 0.65rem;
+  margin: 0;
+}
+
+.contact-dl div {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  gap: 0.5rem;
+}
+
+.contact-dl dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.contact-dl dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.deal-summary {
+  margin: 0;
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--paper-deep);
+  border: 1px solid var(--line);
+  white-space: pre-wrap;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  overflow-x: auto;
+}
+
+.pricing-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  padding: 1.25rem;
+}
+
+.pricing-list {
+  margin: 0 0 1.25rem;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.45rem;
+  color: var(--ink-soft);
+}
+
+.billing-actions {
+  display: grid;
+  gap: 1rem;
+  max-width: 280px;
+}
+
+@media (max-width: 800px) {
+  .portal-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .portal-nav {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .portal-nav-foot {
+    margin-top: 0.5rem;
+  }
+}

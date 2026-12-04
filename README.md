@@ -9,8 +9,13 @@ Built with **Next.js (App Router)** · Deployed on **Vercel** · Design patterns
 - `src/lib/tax/` — tax domain: types, rates, regimes, purchase estimate, staircasing (barrel: `@/lib/tax`)
 - `src/lib/purchase-pack/` — tenure / RtB / auction / HtB notes + defaults (kept out of the tax engine)
 - `src/lib/scenario/` — share/compare: encode-decode URL payloads, scenario totals, A/B variants
-- `src/lib/leads/` — quote lead validation, UTM attribution, env partner routing, Resend/Formspree/webhook delivery (API: `/api/leads`)
+- `src/lib/leads/` — lead validation + UTM attribution (API: `/api/leads` → marketplace)
+- `src/lib/marketplace/` — anonymised leads, contact requests, approve/decline
+- `src/lib/auth/` — Auth.js magic-link (Resend) for buyers + partners
+- `src/lib/billing/` — Stripe firm subscription + seats
+- `src/db/` — Neon Postgres schema (Drizzle) + client
 - `src/components/calculator/` — UI: inputs, buying/staircasing forms, results, compare panel, share controls, lead form
+- `src/components/marketplace/` · `inbox/` · `partner/` — portal shells and actions
 - `src/components/Calculator.tsx` — public re-export for the page
 
 ## Features
@@ -26,7 +31,10 @@ Built with **Next.js (App Router)** · Deployed on **Vercel** · Design patterns
 - SDLT / LBTT / LTT estimates (incl. additional-property / ADS / higher rates)
 - Editable solicitor, searches, survey (L2/L3), mortgage fees (optional roll-in), removals, furniture
 - Live day-one cash total + printable summary
-- **Quote lead form:** name, email, phone (optional), postcode, interest, attach deal summary → `/api/leads`
+- **Anonymised lead marketplace:** buyers list a deal (email required, phone optional); partners browse masked leads and request contact; buyers approve/decline via magic-link inbox (`/inbox`)
+- **Partner portal** (`/partner`): browse leads, request contact (unlimited while subscribed), billing & seats
+- **Billing:** Stripe Checkout + Customer Portal — monthly firm plan (£79 placeholder) + extra seats (£29)
+- **UTM attribution** still captured on submit for ops; open email-forward to partners is retired
 - **Scenario compare:** side-by-side A/B deals (e.g. SO stages vs MV election, or two staircase steps)
 - **Shareable URL:** inputs encoded in `?s=` (no account) — Copy link restores the same scenario
 - Mobile-first single page; estimates only (not tax or legal advice)
@@ -78,33 +86,31 @@ npm install
 npm run dev
 ```
 
-## Lead form (env)
+## Lead marketplace (env)
 
-Routing order: **matched partner** (from `LEAD_PARTNERS_JSON`) → else **Ryan fallback** (`LEAD_TO_EMAIL` / Formspree). Partner IDs are **never** hardcoded — only what you put in env is used.
+See `.env.example` for the full list. On Vercel (Production + Preview):
 
-| Vars | Behaviour |
+| Vars | Purpose |
 | --- | --- |
-| `RESEND_API_KEY` + `LEAD_TO_EMAIL` | Ryan fallback email when no partner matches (or partner delivery fails). Optional `LEAD_FROM_EMAIL`. |
-| `LEAD_PARTNERS_JSON` | JSON array of partners: `{ id, email?, webhookUrl?, interests?, sources?, utmMedium?, utmCampaign? }`. `id` required; need `email` and/or `webhookUrl`; need at least one of `sources` / `interests` / `utmMedium` / `utmCampaign`. |
-| `FORMSPREE_ENDPOINT` | Alternate Ryan fallback if Resend isn’t set |
+| `DATABASE_URL` (+ optional `DATABASE_URL_UNPOOLED`) | Neon Postgres (pooled for app) |
+| `AUTH_SECRET` · `AUTH_URL` | Auth.js |
+| `AUTH_RESEND_KEY` · `EMAIL_FROM` | Magic-link + notification email |
+| `LEAD_NOTIFY_EMAIL` / `LEAD_TO_EMAIL` | Optional ops ping (attribution included; no partner PII) |
+| `STRIPE_SECRET_KEY` · `STRIPE_WEBHOOK_SECRET` · `STRIPE_PRICE_FIRM_ID` · `STRIPE_PRICE_SEAT_ID` | Firm plan + seats |
+| `FIRM_MONTHLY_GBP` · `SEAT_MONTHLY_GBP` | Placeholder display prices (default 79 / 29) |
 
-Example `LEAD_PARTNERS_JSON` (replace with **your** real partner ids / destinations):
+### Ryan — Vercel setup notes
 
-```json
-[
-  {
-    "id": "YOUR_PARTNER_ID",
-    "email": "partner-inbox@example.com",
-    "webhookUrl": "https://example.com/hooks/leads",
-    "interests": ["conveyancer", "broker"],
-    "sources": ["utm_or_partner_key_you_use_in_links"]
-  }
-]
-```
+1. **Neon:** Vercel → Project → Storage → create/connect Neon. Copy `DATABASE_URL` (and unpooled if offered).
+2. **Migrate:** `npm run db:push` (or `db:migrate`) against that URL.
+3. **Auth:** set `AUTH_SECRET` (`openssl rand -base64 32`), `AUTH_URL=https://stamp-solicitor-shock.vercel.app`.
+4. **Resend:** verify sending domain; set `AUTH_RESEND_KEY` + `EMAIL_FROM`.
+5. **Stripe:** create Product “Firm plan” (£79/mo) and “Extra seat” (£29/mo); paste Price IDs. Webhook → `/api/stripe/webhook` for `checkout.session.completed` + `customer.subscription.*`.
+6. **Seed a partner:** `SEED_FIRM_EMAIL=… SEED_FORCE_ACTIVE=1 npm run db:seed` (or subscribe via Billing UI).
 
-Attribution is captured from the URL (`utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`, `partner`, `ref`) and kept in `sessionStorage` for the tab. Matching prefers `sources` against `partner` / `ref` / `utm_source`.
+Privacy rule: partners never see buyer email/phone until the buyer approves that firm in `/inbox`.
 
-Locally, with no delivery env set, submissions log to the server console (`dev-log`).
+Legacy `LEAD_PARTNERS_JSON` / Formspree open-forward paths are no longer the primary delivery — marketplace approve/decline replaces them.
 
 ## SEO guides
 
