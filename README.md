@@ -14,9 +14,10 @@ Built with **Next.js (App Router)** · Deployed on **Vercel** · Design patterns
 - `src/lib/crypto/` — AES-256-GCM lead PII encryption + email blind index (server-only)
 - `src/lib/auth/` — Auth.js magic-link (Resend) for buyers + partners
 - `src/lib/billing/` — Stripe firm subscription + seats
+- `src/lib/firm-verification/` — partner apply validation, free-mailer check, optional Companies House lookup, admin approve
 - `src/db/` — Neon Postgres schema (Drizzle) + client
 - `src/components/calculator/` — UI: inputs, buying/staircasing forms, results, compare panel, share controls, lead form
-- `src/components/marketplace/` · `inbox/` · `partner/` — portal shells and actions
+- `src/components/marketplace/` · `inbox/` · `partner/` · `admin/` — portal shells and actions
 - `src/components/Calculator.tsx` — public re-export for the page
 
 ## Features
@@ -34,9 +35,10 @@ Built with **Next.js (App Router)** · Deployed on **Vercel** · Design patterns
 - Live day-one cash total + printable summary
 - **Anonymised lead marketplace:** buyers list a deal (email required, phone optional); partners browse masked leads and request contact; buyers approve/decline via magic-link inbox (`/inbox`)
 - **Lead PII at rest:** buyer name/email/phone/full postcode encrypted with AES-256-GCM (`PII_ENCRYPTION_KEY`); decrypted server-side only after approval
-- **Partner portal** (`/partner`): browse anonymised leads; request contact (unlimited while subscribed)
-- **Billing & seats** (`/partner/billing`): Stripe firm plan + seats; invite members by email (consumes a seat)
-- **Demo previews:** `/demo/partner`, `/demo/partner/billing`, `/demo/inbox` (sample data, no DB)
+- **Partner verification:** firms apply at `/partner/apply` (legal name, CH and/or SRA/CLC number, work email, phone, regions, website). Status stays **pending** until Ryan approves at `/admin/firms`. Pending firms cannot browse leads, request contact, start billing, or invite seats.
+- **Partner portal** (`/partner`): browse anonymised leads; request contact (unlimited while subscribed) — verified + subscribed firms only
+- **Billing & seats** (`/partner/billing`): Stripe firm plan + seats; invite members by email (consumes a seat) after verification
+- **Demo previews:** `/demo/partner`, `/demo/partner/apply`, `/demo/partner/pending`, `/demo/partner/billing`, `/demo/inbox` (sample data, no DB)
 - **UTM attribution** still captured on submit for ops; open email-forward to partners is retired
 - **Scenario compare:** side-by-side A/B deals (e.g. SO stages vs MV election, or two staircase steps)
 - **Shareable URL:** inputs encoded in `?s=` (no account) — Copy link restores the same scenario
@@ -99,6 +101,8 @@ Sample-data previews so you can see the marketplace without env vars:
 | `/demo/inbox` | Buyer contact-request inbox (approve / decline) |
 | `/demo/account/data` | Buyer DSAR preview (download / request deletion UI) |
 | `/demo/partner` | Partner anonymised leads browse |
+| `/demo/partner/apply` | Firm verification application form |
+| `/demo/partner/pending` | Pending verification gate UI |
 | `/demo/partner/billing` | Billing, seats, and invite members |
 | `/gdpr` | UK GDPR & data rights policy (draft) |
 | `/account/data` | Authenticated buyer: download Excel ZIP / request erasure |
@@ -118,6 +122,17 @@ See `.env.example` for the full list. On Vercel (Production + Preview):
 | `LEAD_NOTIFY_EMAIL` / `LEAD_TO_EMAIL` | Optional ops ping (attribution included; no partner PII) |
 | `STRIPE_SECRET_KEY` · `STRIPE_WEBHOOK_SECRET` · `STRIPE_PRICE_FIRM_ID` · `STRIPE_PRICE_SEAT_ID` | Firm plan + seats |
 | `FIRM_MONTHLY_GBP` · `SEAT_MONTHLY_GBP` | Placeholder display prices (default 79 / 29) |
+| `PARTNER_ADMIN_EMAILS` and/or `PARTNER_ADMIN_SECRET` | Ryan approve path for `/admin/firms` |
+| `PARTNER_ADMIN_NOTIFY_EMAIL` | Optional ping on new firm applications |
+| `COMPANIES_HOUSE_API_KEY` | Optional live CH lookup (omit to only store the number) |
+
+### Ryan — approve the first firms
+
+1. Set `PARTNER_ADMIN_SECRET` (and/or `PARTNER_ADMIN_EMAILS=you@…`) on Vercel.
+2. Run migration `0003_firm_verification` (`npm run db:migrate` or `db:push`).
+3. Open `/admin/firms`, unlock with the secret (or sign in with an allowlisted email).
+4. Click **Approve** on a pending firm — they get an email and can then subscribe / invite seats / browse leads.
+5. Optional: set `COMPANIES_HOUSE_API_KEY` later for live company-name hints on apply; without it we only store the CH number.
 
 ### Ryan — Vercel setup notes
 
@@ -127,7 +142,8 @@ See `.env.example` for the full list. On Vercel (Production + Preview):
 4. **PII encryption:** generate `PII_ENCRYPTION_KEY` with `openssl rand -base64 32` and set it on Production + Preview (server-only; never `NEXT_PUBLIC_`). Required before lead submit works.
 5. **Resend:** verify sending domain; set `AUTH_RESEND_KEY` + `EMAIL_FROM`.
 6. **Stripe:** create Product “Firm plan” (£79/mo) and “Extra seat” (£29/mo); paste Price IDs. Webhook → `/api/stripe/webhook` for `checkout.session.completed` + `customer.subscription.*`.
-7. **Seed a partner:** `SEED_FIRM_EMAIL=… SEED_FORCE_ACTIVE=1 npm run db:seed` (or subscribe via Billing UI).
+7. **Partner admin:** set `PARTNER_ADMIN_SECRET` and/or `PARTNER_ADMIN_EMAILS` so you can approve firms at `/admin/firms`.
+8. **Seed a partner (dev only):** `SEED_FIRM_EMAIL=… SEED_FORCE_ACTIVE=1 npm run db:seed` seeds an **already approved** firm for local testing.
 
 Privacy rule: partners never see buyer email/phone until the buyer approves that firm in `/inbox`. Contact fields are encrypted at rest; plaintext is decrypted only on the server for approval emails, approved partner views, and the buyer’s own DSAR Excel ZIP export (`/account/data` → `my-data-YYYY-MM-DD.zip` with separate spreadsheets). Erasure marks leads for purge and emails confirmation; billing/legal retention exceptions are documented on `/gdpr`.
 

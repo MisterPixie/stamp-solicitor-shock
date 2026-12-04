@@ -1,5 +1,8 @@
-import { integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, integer, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 import { users } from "./auth";
+
+export type FirmVerificationStatus = "pending" | "approved" | "rejected";
+export type FirmRegulatorType = "sra" | "clc" | "other";
 
 export const firms = pgTable("firm", {
   id: text("id")
@@ -13,6 +16,28 @@ export const firms = pgTable("firm", {
     .notNull()
     .default("conveyancer"),
   website: text("website"),
+  phone: text("phone"),
+  /** JSON string array of UK regions / nations served */
+  regionsServed: text("regionsServed"),
+  companiesHouseNumber: text("companiesHouseNumber"),
+  regulatorType: text("regulatorType").$type<FirmRegulatorType | null>(),
+  regulatorNumber: text("regulatorNumber"),
+  /** Applicant work email captured at apply time */
+  workEmail: text("workEmail"),
+  workEmailDomain: text("workEmailDomain"),
+  workEmailIsFreeMailer: boolean("workEmailIsFreeMailer").notNull().default(false),
+  /**
+   * pending → approved|rejected.
+   * New applications start pending; production gates leads until approved.
+   */
+  verificationStatus: text("verificationStatus")
+    .$type<FirmVerificationStatus>()
+    .notNull()
+    .default("pending"),
+  verificationNotes: text("verificationNotes"),
+  appliedAt: timestamp("appliedAt", { mode: "date" }),
+  verifiedAt: timestamp("verifiedAt", { mode: "date" }),
+  verifiedBy: text("verifiedBy"),
   /** Seats included + purchased (Stripe quantity synced) */
   seatLimit: integer("seatLimit").notNull().default(1),
   stripeCustomerId: text("stripeCustomerId"),

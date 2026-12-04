@@ -5,6 +5,7 @@ import {
   getFirmForUser,
   isStripeConfigured,
 } from "@/lib/billing";
+import { isFirmApproved } from "@/lib/firm-verification";
 
 export async function POST(request: Request) {
   if (!isStripeConfigured()) {
@@ -23,6 +24,13 @@ export async function POST(request: Request) {
   if (!membership || membership.membershipRole !== "owner") {
     return NextResponse.json(
       { error: "Only firm owners can manage billing." },
+      { status: 403 },
+    );
+  }
+
+  if (!isFirmApproved(membership.firm.verificationStatus)) {
+    return NextResponse.json(
+      { error: "Firm must be verified before starting billing." },
       { status: 403 },
     );
   }

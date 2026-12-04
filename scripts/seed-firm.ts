@@ -44,9 +44,28 @@ async function main() {
         slug,
         kind: "conveyancer",
         seatLimit: 1,
+        workEmail: email,
+        workEmailDomain: email.includes("@") ? email.split("@")[1] : null,
+        workEmailIsFreeMailer: false,
+        // Seeded firms are pre-verified for local/preview testing.
+        verificationStatus: "approved",
+        verifiedAt: new Date(),
+        verifiedBy: "seed",
+        appliedAt: new Date(),
         // Active without Stripe for local demos — clear in production seeds
         stripeSubscriptionStatus: process.env.SEED_FORCE_ACTIVE === "1" ? "active" : null,
       })
+      .returning();
+  } else if (firm.verificationStatus !== "approved") {
+    [firm] = await db
+      .update(firms)
+      .set({
+        verificationStatus: "approved",
+        verifiedAt: new Date(),
+        verifiedBy: "seed",
+        updatedAt: new Date(),
+      })
+      .where(eq(firms.id, firm.id))
       .returning();
   }
 

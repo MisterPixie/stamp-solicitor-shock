@@ -1,6 +1,7 @@
 import { and, asc, count, eq } from "drizzle-orm";
-import { getDb, firmMembers, users } from "@/db";
+import { getDb, firmMembers, firms, users } from "@/db";
 import { sendPartnerSeatInvite } from "@/lib/email/notify";
+import { isFirmApproved } from "@/lib/firm-verification/status";
 
 export type FirmMemberRow = {
   membershipId: string;
@@ -62,6 +63,20 @@ export async function inviteFirmMember(opts: {
   }
 
   const db = getDb();
+
+  const [firmRow] = await db
+    .select({ verificationStatus: firms.verificationStatus })
+    .from(firms)
+    .where(eq(firms.id, opts.firmId))
+    .limit(1);
+  if (!firmRow || !isFirmApproved(firmRow.verificationStatus)) {
+    return {
+      ok: false,
+      error: "Firm must be verified before inviting members.",
+      status: 403,
+    };
+  }
+
   const used = await countFirmMembers(opts.firmId);
   if (used >= opts.seatLimit) {
     return {
