@@ -1,0 +1,33 @@
+export const DEFAULTS = {
+  purchasePrice: 350_000,
+  depositPct: 10,
+  solicitor: 1_800,
+  searches: 400,
+  surveyLevel2: 500,
+  surveyLevel3: 1_000,
+  mortgageFees: 999,
+  removals: 800,
+  furniture: 2_000,
+} as const;
+
+export const COPY = {
+  stamp:
+    "What HMRC (or Revenue Scotland / WRA) takes on this purchase. Changes with price, where the home is, and whether it’s additional property.",
+  solicitor:
+    "Legal work to transfer the title. Often quoted low, then searches and bank transfer fees appear.",
+  searches:
+    "Checks for planning, roads, drainage, environmental issues. Usually bundled by your solicitor.",
+  survey:
+    "Level 2 (HomeBuyer) vs Level 3 (Building Survey). Skip this and you gamble on damp, roof, and electrics.",
+  mortgage:
+    "Arrangement, valuation, and broker fees if any. Some are added to the loan; some are due upfront.",
+  removals:
+    "Van, packing, storage, cleaning. Set a floor even if mates help for pizza.",
+  furniture:
+    "Curtains, fridge, beds. Optional; many first-buys underestimate it.",
+  dayOne:
+    "Deposit + the stack above − anything rolled into the mortgage. This is the number that shocks people.",
+  cta: "Want real quotes, not averages? Send this summary to a conveyancer or broker.",
+  footer:
+    "Estimates only, not tax or legal advice. Rates change; confirm with your solicitor.",
+} as const;
