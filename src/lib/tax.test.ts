@@ -1,6 +1,8 @@
 import {
   estimateLandTax,
   sdltFirstTime,
+  sdltFirstTimeShared,
+  sharePrice,
   taxOnBands,
 } from "./tax";
 
@@ -51,6 +53,83 @@ const lbttOnly = taxOnBands(200_000, [
 assert(
   scot.amount === lbttOnly + Math.round(200_000 * 0.08),
   "Scotland additional should be LBTT + 8% ADS",
+);
+
+// Shared ownership — market value election FTB (GOV.UK manual example):
+// 50% of £450k MV, election → tax on £450k FTB = £7,500
+assert(sharePrice(450_000, 50) === 225_000, "50% of £450k should be £225k");
+assert(
+  estimateLandTax({
+    marketValue: 450_000,
+    nation: "england_ni",
+    buyerType: "first_time",
+    purchaseType: "shared_ownership",
+    sharePct: 50,
+    sharedMethod: "market_value_election",
+  }).amount === 7_500,
+  "Shared ownership MV election FTB £450k should be £7,500",
+);
+
+// Shared ownership — stages: FTB eligible on MV, tax on £225k premium → £0 under FTB
+assert(
+  estimateLandTax({
+    marketValue: 450_000,
+    nation: "england_ni",
+    buyerType: "first_time",
+    purchaseType: "shared_ownership",
+    sharePct: 50,
+    sharedMethod: "stages",
+  }).amount === 0,
+  "Shared ownership stages FTB on £225k premium should be £0",
+);
+
+// Shared ownership stages next-home: tax on premium only with standard bands
+assert(
+  estimateLandTax({
+    marketValue: 400_000,
+    nation: "england_ni",
+    buyerType: "next_home",
+    purchaseType: "shared_ownership",
+    sharePct: 40,
+    sharedMethod: "stages",
+  }).amount === taxOnBands(160_000, [
+    { upTo: 125_000, rate: 0 },
+    { upTo: 250_000, rate: 0.02 },
+    { upTo: 925_000, rate: 0.05 },
+    { upTo: 1_500_000, rate: 0.1 },
+    { upTo: null, rate: 0.12 },
+  ]),
+  "Shared ownership stages next-home should tax the 40% premium",
+);
+
+// FTB shared helper: MV over £500k loses relief even if premium is small
+assert(
+  sdltFirstTimeShared(600_000, 200_000) ===
+    taxOnBands(200_000, [
+      { upTo: 125_000, rate: 0 },
+      { upTo: 250_000, rate: 0.02 },
+      { upTo: 925_000, rate: 0.05 },
+      { upTo: 1_500_000, rate: 0.1 },
+      { upTo: null, rate: 0.12 },
+    ]),
+  "Shared FTB gate should use full MV",
+);
+
+// Non-UK resident +2% on England standard
+const resident = estimateLandTax({
+  marketValue: 295_000,
+  nation: "england_ni",
+  buyerType: "next_home",
+});
+const nonRes = estimateLandTax({
+  marketValue: 295_000,
+  nation: "england_ni",
+  buyerType: "next_home",
+  nonUkResident: true,
+});
+assert(
+  nonRes.amount === resident.amount + Math.round(295_000 * 0.02),
+  "Non-UK resident should add +2% of consideration",
 );
 
 console.log("All tax sanity checks passed.");

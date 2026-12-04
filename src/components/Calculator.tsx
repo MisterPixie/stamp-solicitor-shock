@@ -10,10 +10,13 @@ import {
 import {
   BuyerType,
   Nation,
+  PurchaseType,
+  SharedTaxMethod,
   RATES_AS_OF,
   RATES_CHECKED,
   estimateLandTax,
   landTaxLabel,
+  sharePrice,
 } from "@/lib/tax";
 import { COPY, DEFAULTS } from "@/lib/defaults";
 import { gbp, parseMoney } from "@/lib/format";
@@ -30,6 +33,16 @@ const BUYERS: { id: BuyerType; label: string }[] = [
   { id: "first_time", label: "First-time" },
   { id: "next_home", label: "Next home" },
   { id: "additional", label: "Additional" },
+];
+
+const PURCHASE_TYPES: { id: PurchaseType; label: string }[] = [
+  { id: "standard", label: "Standard" },
+  { id: "shared_ownership", label: "Shared ownership" },
+];
+
+const SHARED_METHODS: { id: SharedTaxMethod; label: string }[] = [
+  { id: "stages", label: "Pay in stages" },
+  { id: "market_value_election", label: "Market value election" },
 ];
 
 function formatWhole(n: number): string {
@@ -210,6 +223,11 @@ export default function Calculator() {
   const [price, setPrice] = useState<number>(DEFAULTS.purchasePrice);
   const [nation, setNation] = useState<Nation>("england_ni");
   const [buyerType, setBuyerType] = useState<BuyerType>("first_time");
+  const [purchaseType, setPurchaseType] = useState<PurchaseType>("standard");
+  const [sharePct, setSharePct] = useState<number>(40);
+  const [sharedMethod, setSharedMethod] =
+    useState<SharedTaxMethod>("stages");
+  const [nonUkResident, setNonUkResident] = useState(false);
   const [depositPct, setDepositPct] = useState<number>(DEFAULTS.depositPct);
   const [solicitor, setSolicitor] = useState<number>(DEFAULTS.solicitor);
   const [searches, setSearches] = useState<number>(DEFAULTS.searches);
@@ -224,6 +242,10 @@ export default function Calculator() {
   const [copied, setCopied] = useState(false);
 
   const deferredPrice = useDeferredValue(price);
+  const isShared = purchaseType === "shared_ownership";
+  const equityPrice = isShared
+    ? sharePrice(deferredPrice, sharePct)
+    : deferredPrice;
 
   const surveyCost =
     surveyType === "level2"
@@ -233,11 +255,29 @@ export default function Calculator() {
         : 0;
 
   const tax = useMemo(
-    () => estimateLandTax(deferredPrice, nation, buyerType),
-    [deferredPrice, nation, buyerType],
+    () =>
+      estimateLandTax({
+        marketValue: deferredPrice,
+        nation,
+        buyerType,
+        purchaseType,
+        sharePct,
+        sharedMethod,
+        nonUkResident,
+      }),
+    [
+      deferredPrice,
+      nation,
+      buyerType,
+      purchaseType,
+      sharePct,
+      sharedMethod,
+      nonUkResident,
+    ],
   );
 
-  const deposit = Math.round((deferredPrice * depositPct) / 100);
+  // Deposit is on the share/premium for shared ownership, full price otherwise
+  const deposit = Math.round((equityPrice * depositPct) / 100);
   const furnitureCost = furnitureOn ? furniture : 0;
   const mortgageDue = rollMortgage ? 0 : mortgageFees;
 
@@ -255,8 +295,12 @@ export default function Calculator() {
   const summaryText = useMemo(() => {
     const lines = [
       "Stamp + Solicitor Shock — day-one cash estimate",
-      `Purchase: ${gbp(deferredPrice)} · ${NATIONS.find((n) => n.id === nation)?.label} · ${BUYERS.find((b) => b.id === buyerType)?.label}`,
-      `Deposit (${depositPct}%): ${gbp(deposit)}`,
+      `Purchase: ${gbp(deferredPrice)} market value · ${NATIONS.find((n) => n.id === nation)?.label} · ${BUYERS.find((b) => b.id === buyerType)?.label}`,
+      isShared
+        ? `Shared ownership: ${sharePct}% share (${gbp(equityPrice)}) · ${sharedMethod === "stages" ? "pay in stages" : "market value election"}`
+        : "Purchase type: standard freehold/leasehold",
+      nonUkResident ? "Non-UK resident SDLT surcharge: on" : null,
+      `Deposit (${depositPct}% of ${isShared ? "share" : "price"}): ${gbp(deposit)}`,
       `${landTaxLabel(nation)} (${tax.regime}): ${gbp(tax.amount)}`,
       `Solicitor: ${gbp(solicitor)}`,
       `Searches: ${gbp(searches)}`,
@@ -274,6 +318,11 @@ export default function Calculator() {
     deferredPrice,
     nation,
     buyerType,
+    isShared,
+    sharePct,
+    equityPrice,
+    sharedMethod,
+    nonUkResident,
     depositPct,
     deposit,
     tax,
@@ -307,9 +356,11 @@ export default function Calculator() {
   const chips = [
     NATIONS.find((n) => n.id === nation)?.label,
     BUYERS.find((b) => b.id === buyerType)?.label,
+    isShared ? `Shared ${sharePct}%` : "Standard",
     `${depositPct}% deposit`,
     landTaxLabel(nation),
-  ];
+    nonUkResident && nation === "england_ni" ? "Non-UK +2%" : null,
+  ].filter(Boolean) as string[];
 
   return (
     <div className="calc-shell">
@@ -330,13 +381,17 @@ export default function Calculator() {
           <h2 className="panel-title">Your purchase</h2>
 
           <Field
-            label="Purchase price"
-            hint={`Live ${landTaxLabel(nation)} estimate updates as you type.`}
+            label={isShared ? "Full market value" : "Purchase price"}
+            hint={
+              isShared
+                ? `Share price at ${sharePct}% is ${gbp(equityPrice)}. Live ${landTaxLabel(nation)} updates as you type.`
+                : `Live ${landTaxLabel(nation)} estimate updates as you type.`
+            }
           >
             <MoneyInput
               value={price}
               onChange={setPrice}
-              ariaLabel="Purchase price"
+              ariaLabel={isShared ? "Full market value" : "Purchase price"}
             />
           </Field>
 
@@ -359,16 +414,82 @@ export default function Calculator() {
           </Field>
 
           <Field
+            label="Purchase type"
+            hint="Shared ownership uses the initial share for deposit and (if paying in stages) for stamp."
+          >
+            <Segmented
+              options={PURCHASE_TYPES}
+              value={purchaseType}
+              onChange={setPurchaseType}
+              ariaLabel="Purchase type"
+            />
+          </Field>
+
+          {isShared ? (
+            <>
+              <Field
+                label="Initial share"
+                hint={`You are buying ${sharePct}% — ${gbp(equityPrice)} of ${gbp(deferredPrice)}.`}
+              >
+                <NumericDraftInput
+                  value={sharePct}
+                  onChange={(pct) =>
+                    setSharePct(Math.min(100, Math.max(1, pct)))
+                  }
+                  ariaLabel="Initial share percent"
+                  formatDisplay={formatPct}
+                  parse={(raw) => {
+                    const cleaned = raw.replace(/[^0-9.]/g, "");
+                    if (cleaned === "" || cleaned === ".") return 0;
+                    const n = Number(cleaned);
+                    return Number.isFinite(n) ? n : 0;
+                  }}
+                  inputMode="decimal"
+                  suffix="%"
+                  className="pct"
+                />
+              </Field>
+              <Field
+                label="Stamp duty method"
+                hint="Stages = tax on the share premium now (staircasing later may add more). Election = tax on full market value once."
+              >
+                <Segmented
+                  options={SHARED_METHODS}
+                  value={sharedMethod}
+                  onChange={setSharedMethod}
+                  ariaLabel="Shared ownership tax method"
+                />
+              </Field>
+            </>
+          ) : null}
+
+          {nation === "england_ni" ? (
+            <label className="check-row">
+              <input
+                type="checkbox"
+                checked={nonUkResident}
+                onChange={(e) => setNonUkResident(e.target.checked)}
+              />
+              <span>
+                Non-UK resident for SDLT (+2% surcharge on the taxable amount)
+              </span>
+            </label>
+          ) : null}
+
+          <Field
             label="Deposit"
-            hint={`Your deposit is ${gbp(deposit)} (${depositPct}% of price).`}
+            hint={`Your deposit is ${gbp(deposit)} (${depositPct}% of ${isShared ? "share price" : "purchase price"}).`}
           >
             <div className="split-row">
               <NumericDraftInput
                 value={deposit}
                 onChange={(amt) => {
-                  if (price > 0) {
+                  if (equityPrice > 0) {
                     setDepositPct(
-                      Math.min(100, Math.round((amt / price) * 1000) / 10),
+                      Math.min(
+                        100,
+                        Math.round((amt / equityPrice) * 1000) / 10,
+                      ),
                     );
                   }
                 }}
@@ -542,7 +663,7 @@ export default function Calculator() {
             <StackRow
               title="Deposit"
               amount={deposit}
-              helper={`${depositPct}% of purchase price`}
+              helper={`${depositPct}% of ${isShared ? `share price (${gbp(equityPrice)})` : "purchase price"}`}
             />
             <div className="stack-total">
               <span>Day-one cash total</span>
