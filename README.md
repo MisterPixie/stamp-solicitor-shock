@@ -13,6 +13,7 @@ Built with **Next.js (App Router)** · Deployed on **Vercel** · Design patterns
 - `src/lib/marketplace/` — anonymised leads, contact requests, approve/decline
 - `src/lib/crypto/` — AES-256-GCM lead PII encryption + email blind index (server-only)
 - `src/lib/auth/` — Auth.js magic-link (Resend) for buyers + partners
+- `src/lib/email/` — Cash Before Keys branded HTML + plain-text Resend templates (magic link, contact request/decision, firm verification, GDPR deletion)
 - `src/lib/billing/` — Stripe firm subscription + seats
 - `src/lib/firm-verification/` — partner apply validation, free-mailer check, optional Companies House lookup, admin approve
 - `src/db/` — Neon Postgres schema (Drizzle) + client

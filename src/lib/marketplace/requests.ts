@@ -10,6 +10,7 @@ import { buyerOwnsLead } from "@/lib/gdpr/ownership";
 import {
   sendBuyerContactRequestNotice,
   sendPartnerApprovalNotice,
+  sendPartnerDeclineNotice,
 } from "@/lib/email/notify";
 import { limitContactRequest } from "@/lib/rate-limit";
 
@@ -197,8 +198,8 @@ export async function resolveContactRequest(opts: {
     })
     .where(eq(contactRequests.id, opts.requestId));
 
+  const contact = decryptLeadContact(row.lead);
   if (opts.decision === "approved") {
-    const contact = decryptLeadContact(row.lead);
     await sendPartnerApprovalNotice({
       firmId: row.firm.id,
       firmName: row.firm.name,
@@ -206,6 +207,13 @@ export async function resolveContactRequest(opts: {
       buyerName: contact.name,
       buyerEmail: contact.email,
       buyerPhone: contact.phone,
+      postcode: contact.postcode,
+    });
+  } else {
+    await sendPartnerDeclineNotice({
+      firmId: row.firm.id,
+      firmName: row.firm.name,
+      leadId: row.lead.id,
       postcode: contact.postcode,
     });
   }

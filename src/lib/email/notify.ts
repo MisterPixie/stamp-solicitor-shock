@@ -1,47 +1,14 @@
-import { Resend } from "resend";
 import { eq } from "drizzle-orm";
 import { getDb, firmMembers, users } from "@/db";
 import { appBaseUrl } from "@/lib/billing/stripe";
 import { SITE_NAME } from "@/lib/site";
-
-function resendClient() {
-  const key = process.env.AUTH_RESEND_KEY || process.env.RESEND_API_KEY;
-  if (!key) return null;
-  return new Resend(key);
-}
-
-function fromAddress() {
-  return (
-    process.env.EMAIL_FROM ||
-    process.env.AUTH_EMAIL_FROM ||
-    `${SITE_NAME} <onboarding@resend.dev>`
-  );
-}
-
-async function sendEmail(opts: {
-  to: string | string[];
-  subject: string;
-  text: string;
-}) {
-  const client = resendClient();
-  if (!client) {
-    if (process.env.NODE_ENV !== "production") {
-      console.info("[email:dev]", opts.subject, opts.to);
-      return;
-    }
-    console.warn("[email] Resend not configured; skipped", opts.subject);
-    return;
-  }
-  const { error } = await client.emails.send({
-    from: fromAddress(),
-    to: Array.isArray(opts.to) ? opts.to : [opts.to],
-    subject: opts.subject,
-    text: opts.text,
-  });
-  if (error) {
-    console.error("[email] Resend error", error);
-  }
-}
+import { renderEmail } from "@/lib/email/render";
+import { sendEmail } from "@/lib/email/send";
+import { ContactDecisionEmail } from "@/lib/email/templates/contact-decision";
+import { ContactRequestEmail } from "@/lib/email/templates/contact-request";
+import { FirmApplicationPendingEmail } from "@/lib/email/templates/firm-application-pending";
+import { FirmVerifiedEmail } from "@/lib/email/templates/firm-verified";
+import { GdprDeletionEmail } from "@/lib/email/templates/gdpr-deletion";
 
 export async function sendBuyerLeadConfirmation(opts: {
   to: string;
@@ -76,18 +43,20 @@ export async function sendBuyerContactRequestNotice(opts: {
 }) {
   const base = appBaseUrl();
   const first = opts.buyerName.split(" ")[0] || "there";
+  const inboxUrl = `${base}/login?callbackUrl=/inbox`;
+  const { html, text } = await renderEmail(
+    ContactRequestEmail({
+      buyerFirstName: first,
+      firmName: opts.firmName,
+      inboxUrl,
+    }),
+  );
   await sendEmail({
     to: opts.to,
     subject: `${opts.firmName} wants to contact you`,
-    text: [
-      `Hi ${first},`,
-      "",
-      `${opts.firmName} requested access to your contact details for your quote lead.`,
-      "",
-      `Approve or decline: ${base}/login?callbackUrl=/inbox`,
-      "",
-      `— ${SITE_NAME}`,
-    ].join("\n"),
+    html,
+    text,
+    idempotencyKey: `contact-request/${opts.leadId}/${opts.to}`,
   });
 }
 
@@ -122,26 +91,21 @@ export async function sendBuyerErasureConfirmation(opts: {
   purgeAfterDays: number;
 }) {
   const base = appBaseUrl();
+  const policyUrl = `${base}/gdpr`;
+  const dataRightsUrl = `${base}/login?callbackUrl=/account/data`;
+  const { html, text } = await renderEmail(
+    GdprDeletionEmail({
+      leadsMarked: opts.leadsMarked,
+      purgeAfterDays: opts.purgeAfterDays,
+      policyUrl,
+      dataRightsUrl,
+    }),
+  );
   await sendEmail({
     to: opts.to,
     subject: "We received your data deletion request",
-    text: [
-      "Hi,",
-      "",
-      `We have received your request to delete personal data held by ${SITE_NAME}.`,
-      "",
-      `Marketplace leads marked for deletion: ${opts.leadsMarked}.`,
-      `We aim to complete purge of marketplace contact data within about ${opts.purgeAfterDays} days.`,
-      "",
-      "Some records may be retained where the law requires it (for example billing/tax records for partner firms, or limited dispute / security logs). Details are in our GDPR / data rights policy.",
-      "",
-      `Policy: ${base}/gdpr`,
-      `Your data rights page: ${base}/login?callbackUrl=/account/data`,
-      "",
-      "If you did not make this request, contact us immediately via the privacy email on that page.",
-      "",
-      `— ${SITE_NAME}`,
-    ].join("\n"),
+    html,
+    text,
   });
 }
 
@@ -156,36 +120,63 @@ export async function sendFirmApplicationNotice(opts: {
   phone: string;
   companiesHouseHint: string | null;
 }) {
-  const to =
+  const base = appBaseUrl();
+  const reviewUrl = `${base}/admin/firms`;
+  const pendingUrl = `${base}/partner/pending`;
+
+  const adminTo =
     process.env.PARTNER_ADMIN_NOTIFY_EMAIL ||
     process.env.LEAD_NOTIFY_EMAIL ||
     process.env.PARTNER_ADMIN_EMAILS?.split(",")[0]?.trim();
-  if (!to) {
+
+  if (adminTo) {
+    const { html, text } = await renderEmail(
+      FirmApplicationPendingEmail({
+        audience: "admin",
+        firmName: opts.firmName,
+        reviewUrl,
+        workEmail: opts.workEmail,
+        phone: opts.phone,
+        companiesHouseNumber: opts.companiesHouseNumber,
+        companiesHouseHint: opts.companiesHouseHint,
+        regulatorType: opts.regulatorType,
+        regulatorNumber: opts.regulatorNumber,
+        workEmailIsFreeMailer: opts.workEmailIsFreeMailer,
+        firmId: opts.firmId,
+      }),
+    );
+    await sendEmail({
+      to: adminTo,
+      subject: `Firm application pending — ${opts.firmName}`,
+      html,
+      text,
+      idempotencyKey: `firm-apply-admin/${opts.firmId}`,
+    });
+  } else {
     console.info("[firm-apply] no notify email configured", opts.firmId);
-    return;
   }
 
-  const base = appBaseUrl();
+  const { html, text } = await renderEmail(
+    FirmApplicationPendingEmail({
+      audience: "applicant",
+      firmName: opts.firmName,
+      reviewUrl,
+      pendingUrl,
+      workEmail: opts.workEmail,
+      phone: opts.phone,
+      companiesHouseNumber: opts.companiesHouseNumber,
+      companiesHouseHint: opts.companiesHouseHint,
+      regulatorType: opts.regulatorType,
+      regulatorNumber: opts.regulatorNumber,
+      workEmailIsFreeMailer: opts.workEmailIsFreeMailer,
+    }),
+  );
   await sendEmail({
-    to,
-    subject: `Firm application pending — ${opts.firmName}`,
-    text: [
-      "A new conveyancer/solicitor firm applied for partner access.",
-      "",
-      `Firm: ${opts.firmName}`,
-      `Work email: ${opts.workEmail}${opts.workEmailIsFreeMailer ? " (free mailer — review carefully)" : ""}`,
-      `Phone: ${opts.phone}`,
-      `Companies House: ${opts.companiesHouseNumber || "—"}`,
-      opts.companiesHouseHint ? `CH hint: ${opts.companiesHouseHint}` : null,
-      `Regulator: ${opts.regulatorType || "—"} ${opts.regulatorNumber || ""}`.trim(),
-      "",
-      `Review / approve: ${base}/admin/firms`,
-      `Firm id: ${opts.firmId}`,
-      "",
-      `— ${SITE_NAME}`,
-    ]
-      .filter((line) => line !== null)
-      .join("\n"),
+    to: opts.workEmail,
+    subject: `Application received — ${opts.firmName}`,
+    html,
+    text,
+    idempotencyKey: `firm-apply-applicant/${opts.firmId}`,
   });
 }
 
@@ -194,20 +185,30 @@ export async function sendFirmVerifiedNotice(opts: {
   firmName: string;
 }) {
   const base = appBaseUrl();
+  const partnerLoginUrl = `${base}/partner/login`;
+  const { html, text } = await renderEmail(
+    FirmVerifiedEmail({
+      firmName: opts.firmName,
+      partnerLoginUrl,
+    }),
+  );
   await sendEmail({
     to: opts.to,
     subject: `${opts.firmName} is verified — partner access unlocked`,
-    text: [
-      `Hi,`,
-      "",
-      `${opts.firmName} has been verified on ${SITE_NAME}.`,
-      "You can now subscribe, invite seats, and browse anonymised leads.",
-      "",
-      `Open the partner portal: ${base}/partner/login`,
-      "",
-      `— ${SITE_NAME}`,
-    ].join("\n"),
+    html,
+    text,
   });
+}
+
+async function firmMemberEmails(firmId: string) {
+  const db = getDb();
+  const members = await db
+    .select({ email: users.email })
+    .from(firmMembers)
+    .innerJoin(users, eq(firmMembers.userId, users.id))
+    .where(eq(firmMembers.firmId, firmId));
+
+  return members.map((m) => m.email).filter((e): e is string => Boolean(e));
 }
 
 export async function sendPartnerApprovalNotice(opts: {
@@ -219,34 +220,55 @@ export async function sendPartnerApprovalNotice(opts: {
   buyerPhone: string | null;
   postcode: string;
 }) {
-  const db = getDb();
-  const members = await db
-    .select({ email: users.email })
-    .from(firmMembers)
-    .innerJoin(users, eq(firmMembers.userId, users.id))
-    .where(eq(firmMembers.firmId, opts.firmId));
-
-  const emails = members
-    .map((m) => m.email)
-    .filter((e): e is string => Boolean(e));
-
+  const emails = await firmMemberEmails(opts.firmId);
   if (!emails.length) return;
 
   const base = appBaseUrl();
+  const leadUrl = `${base}/partner/leads/${opts.leadId}`;
+  const { html, text } = await renderEmail(
+    ContactDecisionEmail({
+      decision: "approved",
+      firmName: opts.firmName,
+      leadUrl,
+      buyerName: opts.buyerName,
+      buyerEmail: opts.buyerEmail,
+      buyerPhone: opts.buyerPhone,
+      postcode: opts.postcode,
+    }),
+  );
   await sendEmail({
     to: emails,
     subject: `Contact approved — ${opts.buyerName} (${opts.postcode})`,
-    text: [
-      `Good news — the buyer approved ${opts.firmName}.`,
-      "",
-      `Name: ${opts.buyerName}`,
-      `Email: ${opts.buyerEmail}`,
-      `Phone: ${opts.buyerPhone || "(not provided)"}`,
-      `Postcode: ${opts.postcode}`,
-      "",
-      `Lead: ${base}/partner/leads/${opts.leadId}`,
-      "",
-      `— ${SITE_NAME}`,
-    ].join("\n"),
+    html,
+    text,
+    idempotencyKey: `contact-approved/${opts.leadId}/${opts.firmId}`,
+  });
+}
+
+export async function sendPartnerDeclineNotice(opts: {
+  firmId: string;
+  firmName: string;
+  leadId: string;
+  postcode: string;
+}) {
+  const emails = await firmMemberEmails(opts.firmId);
+  if (!emails.length) return;
+
+  const base = appBaseUrl();
+  const leadUrl = `${base}/partner/leads`;
+  const { html, text } = await renderEmail(
+    ContactDecisionEmail({
+      decision: "declined",
+      firmName: opts.firmName,
+      leadUrl,
+      postcode: opts.postcode,
+    }),
+  );
+  await sendEmail({
+    to: emails,
+    subject: `Contact declined — ${opts.firmName} (${opts.postcode})`,
+    html,
+    text,
+    idempotencyKey: `contact-declined/${opts.leadId}/${opts.firmId}`,
   });
 }

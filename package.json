@@ -17,7 +17,9 @@
     "test:firm-verification": "npx tsx src/lib/firm-verification/validate.test.ts",
     "test:rate-limit": "npx tsx src/lib/rate-limit/identity.test.ts",
     "test:cron": "npx tsx src/lib/cron/auth.test.ts",
-    "test": "npm run test:tax && npm run test:scenario && npm run test:infotip && npm run test:leads && npm run test:marketplace && npm run test:crypto && npm run test:gdpr && npm run test:firm-verification && npm run test:rate-limit && npm run test:cron",
+    "test:email": "npx tsx src/lib/email/templates.test.ts",
+    "test": "npm run test:tax && npm run test:scenario && npm run test:infotip && npm run test:leads && npm run test:marketplace && npm run test:crypto && npm run test:gdpr && npm run test:firm-verification && npm run test:rate-limit && npm run test:cron && npm run test:email",
+    "email:preview": "npx tsx scripts/render-email-preview.tsx",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:push": "drizzle-kit push",
@@ -33,6 +35,7 @@
     "next-auth": "^5.0.0-beta.32",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-email": "^6.11.18",
     "resend": "^6.41.0",
     "stripe": "^23.2.0"
   },
