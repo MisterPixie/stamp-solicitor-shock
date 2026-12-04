@@ -1,7 +1,11 @@
 "use client";
 
-import { useState, useTransition, type FormEvent } from "react";
-import type { LeadInterest } from "@/lib/leads";
+import { useEffect, useState, useTransition, type FormEvent } from "react";
+import {
+  captureAttributionFromUrl,
+  type LeadAttribution,
+  type LeadInterest,
+} from "@/lib/leads";
 import { COPY } from "@/lib/defaults";
 
 type Status = "idle" | "success" | "error";
@@ -21,9 +25,14 @@ export function LeadForm({
   const [attachSummary, setAttachSummary] = useState(true);
   const [consent, setConsent] = useState(false);
   const [company, setCompany] = useState(""); // honeypot
+  const [attribution, setAttribution] = useState<LeadAttribution>({});
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
   const [pending, startTransition] = useTransition();
+
+  useEffect(() => {
+    setAttribution(captureAttributionFromUrl());
+  }, []);
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -32,6 +41,9 @@ export function LeadForm({
 
     startTransition(async () => {
       try {
+        const latestAttribution = captureAttributionFromUrl();
+        setAttribution(latestAttribution);
+
         const res = await fetch("/api/leads", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -46,6 +58,7 @@ export function LeadForm({
             shareUrl,
             consent,
             company,
+            attribution: latestAttribution,
           }),
         });
         const data = (await res.json().catch(() => ({}))) as {
@@ -79,7 +92,7 @@ export function LeadForm({
               : "conveyancer or broker"}{" "}
           quote for {postcode}.
         </p>
-        <p className="lead-success-note">{COPY.leadDisclaimer}</p>
+        <p className="lead-success-note">{COPY.leadFcaDisclosure}</p>
       </div>
     );
   }
@@ -221,7 +234,13 @@ export function LeadForm({
         </button>
       </div>
 
+      <p className="lead-fca">{COPY.leadFcaDisclosure}</p>
       <p className="lead-fineprint">{COPY.leadDisclaimer}</p>
+      {attribution.utmSource || attribution.partnerKey ? (
+        <p className="lead-attr" aria-hidden="true">
+          Source tracked
+        </p>
+      ) : null}
     </form>
   );
 }
