@@ -10,3 +10,23 @@ export const SITE_TAGLINE =
 
 export const SITE_DESCRIPTION =
   "Estimate UK stamp duty / land tax (SDLT, LBTT, LTT), solicitor, survey and day-one buying costs — the cash you need on top of the mortgage.";
+
+/**
+ * Deep links into the calculator with `?s=` share payloads + `#calculator`.
+ * Tokens encode default England FTB scenarios for shared ownership / staircasing.
+ */
+export const CALC_LINKS = {
+  home: "/#calculator",
+  /** Buying · shared ownership (stages defaults). */
+  sharedOwnership:
+    "/?s=eyJ2IjoxLCJhIjp7ImYiOiJiIiwicCI6MzUwMDAwLCJuIjoiZSIsImJ0IjoiZiIsInB0Ijoic28ifX0#calculator",
+  /** Staircasing mode for existing shared owners. */
+  staircasing:
+    "/?s=eyJ2IjoxLCJhIjp7ImYiOiJzIiwicCI6MzUwMDAwLCJuIjoiZSIsImJ0IjoiZiJ9fQ#calculator",
+} as const;
+
+export const GUIDE_PATHS = {
+  buyingCosts: "/uk-stamp-duty-buying-costs",
+  sharedOwnership: "/uk-shared-ownership-stamp-duty-costs",
+  staircasing: "/uk-staircasing-costs",
+} as const;

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/site";
+import { GUIDE_PATHS, SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date("2026-12-04");
@@ -12,7 +12,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
-      url: `${SITE_URL}/uk-stamp-duty-buying-costs`,
+      url: `${SITE_URL}${GUIDE_PATHS.buyingCosts}`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}${GUIDE_PATHS.sharedOwnership}`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${SITE_URL}${GUIDE_PATHS.staircasing}`,
       lastModified,
       changeFrequency: "weekly",
       priority: 0.9,

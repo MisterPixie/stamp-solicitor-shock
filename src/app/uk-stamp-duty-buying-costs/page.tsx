@@ -1,19 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import {
+  CALC_LINKS,
+  GUIDE_PATHS,
+  SITE_NAME,
+  SITE_URL,
+} from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "UK stamp duty & buying costs explained",
   description:
     "What UK buyers actually need in cash on completion: stamp duty (SDLT), Scotland LBTT, Wales LTT, solicitor fees, surveys and the buffers people forget — then run the live calculator.",
   alternates: {
-    canonical: "/uk-stamp-duty-buying-costs",
+    canonical: GUIDE_PATHS.buyingCosts,
   },
   openGraph: {
     title: "UK stamp duty & buying costs explained",
     description:
       "Day-one cash beyond the mortgage: tax, conveyancing, survey and buffers for England, Scotland and Wales.",
-    url: `${SITE_URL}/uk-stamp-duty-buying-costs`,
+    url: `${SITE_URL}${GUIDE_PATHS.buyingCosts}`,
     type: "article",
   },
 };
@@ -66,7 +71,7 @@ const FAQS = [
   },
   {
     q: "What about shared ownership or staircasing?",
-    a: "Shared ownership can tax the share premium (stages) or full market value (election). Staircasing has its own rules — including England/Wales relief under 80%. The calculator covers buying and staircasing modes.",
+    a: "Shared ownership can tax the share premium (stages) or full market value (election). Staircasing has its own rules — including England/Wales relief under 80%. See the shared ownership and staircasing guides, or open those calculator modes directly.",
   },
   {
     q: "Is this tax or legal advice?",
@@ -99,7 +104,7 @@ export default function UkStampDutyBuyingCostsPage() {
           <Link href="/" className="seo-nav-brand">
             {SITE_NAME}
           </Link>
-          <Link href="/#calculator" className="seo-nav-cta">
+          <Link href={CALC_LINKS.home} className="seo-nav-cta">
             Open calculator
           </Link>
         </nav>
@@ -115,7 +120,7 @@ export default function UkStampDutyBuyingCostsPage() {
             England, Scotland and Wales.
           </p>
           <div className="seo-hero-actions">
-            <Link href="/#calculator" className="seo-btn-primary">
+            <Link href={CALC_LINKS.home} className="seo-btn-primary">
               Calculate my day-one cash
             </Link>
             <a href="#cost-stack" className="seo-btn-ghost">
@@ -196,7 +201,7 @@ export default function UkStampDutyBuyingCostsPage() {
             for standard purchases, shared ownership, Right to Buy, auction and
             staircasing.
           </p>
-          <Link href="/#calculator" className="seo-btn-primary">
+          <Link href={CALC_LINKS.home} className="seo-btn-primary">
             Launch the calculator
           </Link>
         </section>
@@ -211,6 +216,25 @@ export default function UkStampDutyBuyingCostsPage() {
               </details>
             ))}
           </div>
+        </section>
+
+        <section className="seo-section">
+          <h2>Related guides</h2>
+          <p className="seo-lede">
+            Dig into shared ownership grant tax or the next staircasing step.
+          </p>
+          <ul className="seo-related">
+            <li>
+              <Link href={GUIDE_PATHS.sharedOwnership}>
+                Shared ownership stamp duty &amp; costs
+              </Link>
+            </li>
+            <li>
+              <Link href={GUIDE_PATHS.staircasing}>
+                Staircasing costs explained
+              </Link>
+            </li>
+          </ul>
         </section>
 
         <footer className="seo-footer">

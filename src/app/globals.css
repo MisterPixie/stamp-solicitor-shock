@@ -1716,3 +1716,34 @@ a {
   font-weight: 650;
   width: fit-content;
 }
+
+.seo-related {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.85rem;
+}
+
+.seo-related a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 700;
+  color: var(--teal-deep);
+  text-decoration: none;
+  border-bottom: 1px solid color-mix(in oklab, var(--teal) 35%, transparent);
+  width: fit-content;
+  padding-bottom: 0.1rem;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.seo-related a::after {
+  content: "→";
+  font-weight: 650;
+}
+
+.seo-related a:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
