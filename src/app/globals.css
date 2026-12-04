@@ -1853,10 +1853,22 @@ a {
   color: var(--ink);
 }
 
+.portal-nav-link-active {
+  background: color-mix(in oklab, var(--shock) 42%, transparent);
+  color: var(--ink);
+}
+
 .portal-nav-foot {
   margin-top: auto;
   display: grid;
   gap: 0.5rem;
+}
+
+.portal-demo-badge {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.35;
 }
 
 .portal-email {
@@ -1872,17 +1884,18 @@ a {
 }
 
 .portal-header h1 {
-  margin: 0 0 0.4rem;
+  margin: 0 0 0.3rem;
   font-family: var(--font-display), Georgia, serif;
-  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-size: clamp(1.55rem, 2.8vw, 1.9rem);
   letter-spacing: -0.02em;
 }
 
 .portal-header p {
-  margin: 0 0 1.5rem;
+  margin: 0 0 1.25rem;
   color: var(--ink-soft);
-  max-width: 52ch;
-  line-height: 1.5;
+  max-width: 48ch;
+  line-height: 1.45;
+  font-size: 0.95rem;
 }
 
 .portal-empty {
@@ -1958,8 +1971,179 @@ a {
   text-decoration: none;
 }
 
+/* Partner leads browse — Mobbin Dub/list row spirit, inbox-cleanup density */
+.lead-browse-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  overflow: hidden;
+}
+
+.lead-browse-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.lead-browse-row:last-child {
+  border-bottom: none;
+}
+
+.lead-browse-main {
+  min-width: 0;
+  flex: 1 1 14rem;
+}
+
+.lead-browse-area {
+  margin: 0;
+  display: block;
+  font-weight: 700;
+  font-size: 1.02rem;
+  color: var(--ink);
+  text-decoration: none;
+  line-height: 1.25;
+}
+
+a.lead-browse-area:hover {
+  color: var(--teal-deep);
+}
+
+.lead-browse-meta {
+  margin: 0.2rem 0 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
 .muted {
   color: var(--muted);
+}
+
+.plan-summary,
+.members-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  padding: 1.15rem 1.2rem;
+}
+
+.plan-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.15rem;
+}
+
+.plan-stat {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--paper) 75%, white);
+  border: 1px solid color-mix(in oklab, var(--line) 80%, transparent);
+}
+
+.plan-stat-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.plan-stat-value {
+  font-size: 1.2rem;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.plan-stat-hint {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  line-height: 1.35;
+}
+
+.members-card {
+  margin-top: 1.15rem;
+}
+
+.members-card-head h2 {
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+}
+
+.members-card-head p {
+  margin: 0 0 0.9rem;
+  font-size: 0.88rem;
+  max-width: 48ch;
+}
+
+.member-list {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  display: grid;
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.member-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.85rem;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.member-row:last-child {
+  border-bottom: none;
+}
+
+.member-main {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.member-email {
+  font-size: 0.95rem;
+}
+
+.member-name {
+  font-size: 0.82rem;
+}
+
+.member-invite {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.member-invite-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: end;
+}
+
+.member-invite-field {
+  flex: 1 1 14rem;
+  margin: 0;
+}
+
+.member-invite-note {
+  margin: 0;
+  font-size: 0.82rem;
 }
 
 .inbox-list {
@@ -2157,8 +2341,8 @@ a {
 
 .billing-actions {
   display: grid;
-  gap: 1rem;
-  max-width: 280px;
+  gap: 0.85rem;
+  max-width: 320px;
 }
 
 @media (max-width: 800px) {
@@ -2173,5 +2357,9 @@ a {
 
   .portal-nav-foot {
     margin-top: 0.5rem;
+  }
+
+  .plan-summary-grid {
+    grid-template-columns: 1fr;
   }
 }

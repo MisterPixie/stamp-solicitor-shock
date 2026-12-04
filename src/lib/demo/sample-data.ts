@@ -108,3 +108,18 @@ export const demoBilling = {
   seatMonthlyGbp: 29,
   monthlyTotalGbp: 137,
 };
+
+export const demoMembers = [
+  {
+    membershipId: "demo-mem-1",
+    email: DEMO_PARTNER_EMAIL,
+    name: "Alex North",
+    role: "owner" as const,
+  },
+  {
+    membershipId: "demo-mem-2",
+    email: "sam.lee@northbridge.example",
+    name: "Sam Lee",
+    role: "member" as const,
+  },
+];

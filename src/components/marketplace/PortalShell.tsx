@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { signOut } from "@/lib/auth";
+import { PortalNavLinks } from "@/components/marketplace/PortalNavLinks";
 
 export function PortalShell({
   title,
@@ -19,13 +20,7 @@ export function PortalShell({
           Stamp + Solicitor Shock
         </Link>
         <p className="portal-nav-label">{title}</p>
-        <nav>
-          {nav.map((item) => (
-            <Link key={item.href} href={item.href} className="portal-nav-link">
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        <PortalNavLinks nav={nav} />
         <div className="portal-nav-foot">
           {email ? <p className="portal-email">{email}</p> : null}
           <form

@@ -10,3 +10,9 @@ export {
   createBillingPortalSession,
 } from "./checkout";
 export { handleStripeEvent, syncFirmFromSubscription } from "./webhooks";
+export {
+  listFirmMembers,
+  countFirmMembers,
+  inviteFirmMember,
+  type FirmMemberRow,
+} from "./members";

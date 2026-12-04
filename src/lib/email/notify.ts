@@ -90,6 +90,31 @@ export async function sendBuyerContactRequestNotice(opts: {
   });
 }
 
+export async function sendPartnerSeatInvite(opts: {
+  to: string;
+  firmName: string;
+  invitedByEmail?: string | null;
+}) {
+  const base = appBaseUrl();
+  const fromLine = opts.invitedByEmail
+    ? `${opts.invitedByEmail} invited you`
+    : "You've been invited";
+  await sendEmail({
+    to: opts.to,
+    subject: `${opts.firmName} — your partner seat`,
+    text: [
+      `Hi,`,
+      "",
+      `${fromLine} to join ${opts.firmName} on Stamp + Solicitor Shock.`,
+      "A firm seat has been assigned to this email.",
+      "",
+      `Sign in with a magic link: ${base}/partner/login`,
+      "",
+      "— Stamp + Solicitor Shock",
+    ].join("\n"),
+  });
+}
+
 export async function sendPartnerApprovalNotice(opts: {
   firmId: string;
   firmName: string;

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PortalNavLinks } from "@/components/marketplace/PortalNavLinks";
 
 /** Presentational shell for demo routes — no Auth.js signOut. */
 export function DemoPortalShell({
@@ -19,18 +20,10 @@ export function DemoPortalShell({
           Stamp + Solicitor Shock
         </Link>
         <p className="portal-nav-label">{title}</p>
-        <nav>
-          {nav.map((item) => (
-            <Link key={item.href} href={item.href} className="portal-nav-link">
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        <PortalNavLinks nav={nav} />
         <div className="portal-nav-foot">
           {email ? <p className="portal-email">{email}</p> : null}
-          <p className="portal-fine" style={{ margin: 0 }}>
-            Demo preview — sample data
-          </p>
+          <p className="portal-demo-badge">Demo preview — sample data</p>
         </div>
       </aside>
       <main className="portal-main">{children}</main>
