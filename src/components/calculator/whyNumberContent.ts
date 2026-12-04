@@ -32,9 +32,15 @@ export function whyStamp(opts: TaxOpts): WhyDetail {
         : "SDLT (standard, higher, FTB, or non-resident surcharge as selected)";
 
   const path = opts.staircasing
-    ? "England uses the linked staircasing formula over 80% (or £0 under 80% / after a market-value election). Scotland and Wales are estimated on this step’s premium."
+    ? opts.nation === "scotland"
+      ? "Scotland: each staircasing step is estimated on that step’s premium (no statutory 80% relief / MV election)."
+      : opts.nation === "wales"
+        ? "Wales: £0 while total share ≤80% (or after MV election); over 80% uses the linked LTT formula (GOV.WALES Schedule 15)."
+        : "England: linked staircasing formula over 80% (or £0 under 80% / after a market-value election)."
     : opts.shared
-      ? "Shared ownership: stages tax the share premium; market-value election taxes full MV once."
+      ? opts.nation === "scotland"
+        ? "Scotland shared ownership: LBTT on the share premium only (no statutory market-value election)."
+        : "Shared ownership: stages tax the share premium; market-value election taxes full MV once."
       : "Tax bands apply to the taxable consideration for your buyer type and nation.";
 
   return {

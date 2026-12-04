@@ -187,6 +187,127 @@ assert(
   assert(got === expected, `England staircasing 50→100 should be £${expected}, got £${got}`);
 }
 
+// Wales staircasing: under 80% → £0 (GOV.WALES Schedule 15)
+assert(
+  estimateStaircasingTax({
+    marketValue: 350_000,
+    currentSharePct: 40,
+    targetSharePct: 60,
+    nation: "wales",
+    buyerType: "next_home",
+    priorMarketValueElection: false,
+  }).amount === 0,
+  "Wales staircasing under 80% should be £0",
+);
+
+// Wales staircasing: MV election → £0
+assert(
+  estimateStaircasingTax({
+    marketValue: 350_000,
+    currentSharePct: 50,
+    targetSharePct: 100,
+    nation: "wales",
+    buyerType: "next_home",
+    priorMarketValueElection: true,
+  }).amount === 0,
+  "Wales staircasing after MV election should be £0",
+);
+
+// Wales staircasing over 80%: linked LTT formula
+{
+  const mv = 400_000;
+  const current = 50;
+  const target = 100;
+  const prior = sharePrice(mv, current);
+  const step = sharePrice(mv, target - current);
+  const total = prior + step;
+  const taxOnTotal = taxOnBands(total, [
+    { upTo: 225_000, rate: 0 },
+    { upTo: 400_000, rate: 0.06 },
+    { upTo: 750_000, rate: 0.075 },
+    { upTo: 1_500_000, rate: 0.1 },
+    { upTo: null, rate: 0.12 },
+  ]);
+  const expected = Math.round(taxOnTotal * (step / total));
+  const got = estimateStaircasingTax({
+    marketValue: mv,
+    currentSharePct: current,
+    targetSharePct: target,
+    nation: "wales",
+    buyerType: "next_home",
+    priorMarketValueElection: false,
+  }).amount;
+  assert(
+    got === expected,
+    `Wales staircasing 50→100 should be £${expected}, got £${got}`,
+  );
+}
+
+// Scotland shared ownership: always share premium (MV election ignored)
+{
+  const stages = estimateLandTax({
+    marketValue: 200_000,
+    nation: "scotland",
+    buyerType: "next_home",
+    purchaseType: "shared_ownership",
+    sharePct: 25,
+    sharedMethod: "stages",
+  });
+  const election = estimateLandTax({
+    marketValue: 200_000,
+    nation: "scotland",
+    buyerType: "next_home",
+    purchaseType: "shared_ownership",
+    sharePct: 25,
+    sharedMethod: "market_value_election",
+  });
+  assert(
+    stages.taxableConsideration === 50_000,
+    "Scotland SO stages should tax £50k premium",
+  );
+  assert(
+    election.taxableConsideration === 50_000,
+    "Scotland SO should ignore MV election and tax the premium",
+  );
+  assert(stages.amount === 0, "Scotland 25% of £200k should be £0 LBTT");
+  assert(election.amount === stages.amount, "Scotland election == stages");
+}
+
+// Scotland staircasing: tax on step premium (no 80% relief), MV election ignored
+{
+  const under = estimateStaircasingTax({
+    marketValue: 300_000,
+    currentSharePct: 40,
+    targetSharePct: 60,
+    nation: "scotland",
+    buyerType: "next_home",
+    priorMarketValueElection: false,
+  });
+  // 20% of £300k = £60k → still under £145k nil band
+  assert(under.amount === 0, "Scotland staircasing £60k premium should be £0");
+
+  const over = estimateStaircasingTax({
+    marketValue: 400_000,
+    currentSharePct: 50,
+    targetSharePct: 100,
+    nation: "scotland",
+    buyerType: "next_home",
+    priorMarketValueElection: true, // ignored in Scotland
+  });
+  const step = sharePrice(400_000, 50); // £200k
+  const expected = taxOnBands(step, [
+    { upTo: 145_000, rate: 0 },
+    { upTo: 250_000, rate: 0.02 },
+    { upTo: 325_000, rate: 0.05 },
+    { upTo: 750_000, rate: 0.1 },
+    { upTo: null, rate: 0.12 },
+  ]);
+  assert(
+    over.amount === expected,
+    `Scotland staircasing 50→100 should be £${expected} on step premium, got £${over.amount}`,
+  );
+}
+
 // Right to Buy: tax on discounted consideration (not full MV)
 {
   const full = estimateLandTax({

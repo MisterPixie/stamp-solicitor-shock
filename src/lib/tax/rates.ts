@@ -7,7 +7,9 @@
  *   Shared ownership: https://www.gov.uk/stamp-duty-land-tax/shared-ownership-property
  * Scotland LBTT: https://revenue.scot/taxes/land-buildings-transaction-tax/residential-property
  *   ADS: https://revenue.scot/taxes/land-buildings-transaction-tax/additional-dwelling-supplement-ads
+ *   Linked: https://revenue.scot/taxes/land-buildings-transaction-tax/lbtt-legislation-guidance/lbtt4001-paying-submitting-lbtt-return/lbtt4013-linked-transactions/lbtt4014-calculating-amount-tax-chargeable-linked
  * Wales LTT: https://www.gov.wales/land-transaction-tax-rates-and-bands
+ *   Shared ownership: https://www.gov.wales/land-transaction-tax-relief-certain-transactions-relating-social-housing-technical-guidance
  */
 
 import type { Band } from "./types";

@@ -2,9 +2,11 @@
  * Initial purchase / shared-ownership grant tax estimate.
  *
  * Assumptions (MVP):
- * - Shared ownership “pay in stages”: tax on initial share premium only; rent NPV not modelled.
- * - Shared ownership “market value election”: tax on full market value; staircasing assumed settled.
- * - Scotland/Wales shared ownership: same stages vs full-MV pattern as England (estimate).
+ * - England & Wales shared ownership “pay in stages”: tax on initial share premium only; rent NPV not modelled.
+ * - England & Wales “market value election”: tax on full market value; staircasing assumed settled.
+ * - Scotland shared ownership: LBTT on the share premium only — no statutory MV election
+ *   (LBTT(S)A 2013 has no shared-ownership schedule). Shared equity (e.g. LIFT) is different and not modelled.
+ * - Wales shared ownership: stages vs MV election per GOV.WALES Schedule 15 social-housing guidance.
  * - Non-UK resident: England/NI +2% surcharge on the taxable consideration (not Scotland/Wales).
  * - Right to Buy / Right to Acquire: tax on discounted consideration (price paid); eligibility
  *   and discount caps not validated.
@@ -65,9 +67,12 @@ export function estimateLandTax(
   const isShared = purchaseType === "shared_ownership";
   const discounted = isDiscountedScheme(purchaseType);
   const premium = sharePrice(marketValue, sharePct);
+  // Scotland: no statutory MV election — always tax the share premium.
+  const effectiveSharedMethod =
+    isShared && nation === "scotland" ? "stages" : sharedMethod;
 
   let taxableConsideration: number;
-  if (isShared && sharedMethod === "stages") {
+  if (isShared && effectiveSharedMethod === "stages") {
     taxableConsideration = premium;
   } else if (discounted) {
     taxableConsideration = Math.max(
@@ -92,12 +97,24 @@ export function estimateLandTax(
   let note = base.note;
 
   if (isShared) {
-    if (sharedMethod === "stages") {
+    if (nation === "scotland") {
+      regime = `${regime} · shared ownership (share premium)`;
+      note = `${note} Scotland: LBTT on the ${sharePct}% share (${gbpNote(premium)}), not full MV. No statutory market-value election. Shared equity (e.g. LIFT) is different — not modelled. Rent NPV and later staircasing not included.`;
+      if (sharedMethod === "market_value_election") {
+        note = `${note} MV election ignored for Scotland.`;
+      }
+    } else if (effectiveSharedMethod === "stages") {
       regime = `${regime} · shared ownership (stages)`;
-      note = `${note} Taxed on initial ${sharePct}% share (${gbpNote(premium)}). Rent NPV and later staircasing not included.`;
+      note =
+        nation === "wales"
+          ? `${note} Taxed on initial ${sharePct}% share (${gbpNote(premium)}). Staircasing ≤80% usually relieved; over 80% uses linked rules (GOV.WALES). Rent NPV not included.`
+          : `${note} Taxed on initial ${sharePct}% share (${gbpNote(premium)}). Rent NPV and later staircasing not included.`;
     } else {
       regime = `${regime} · shared ownership (market value election)`;
-      note = `${note} One-off tax on full market value; further staircasing usually attracts no more ${landTaxLabel(nation)}.`;
+      note =
+        nation === "wales"
+          ? `${note} One-off tax on full market value; further staircasing relieved once grant tax is paid (GOV.WALES Schedule 15).`
+          : `${note} One-off tax on full market value; further staircasing usually attracts no more ${landTaxLabel(nation)}.`;
     }
   } else if (purchaseType === "right_to_buy") {
     regime = `${regime} · Right to Buy`;
