@@ -37,7 +37,7 @@ export const PRIVACY_DOC: LegalDocumentMeta = {
           "We aim to comply with the UK General Data Protection Regulation (UK GDPR), the Data Protection Act 2018, and — where electronic marketing or cookies are involved — the Privacy and Electronic Communications Regulations (PECR).",
         ),
         callout(
-          "Draft policy with PLACEHOLDER operator details. Not a substitute for solicitor-reviewed advice. Have a lawyer review before commercial reliance.",
+          "Draft policy — operator details are env-configurable (LEGAL_ENTITY_NAME / LEGAL_ADDRESS / LEGAL_CONTACT_EMAIL). Not a substitute for solicitor-reviewed advice. Have a lawyer review before commercial reliance.",
         ),
         p(
           "Data protection / privacy requests: ",

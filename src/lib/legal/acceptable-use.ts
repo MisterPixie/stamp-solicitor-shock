@@ -32,9 +32,9 @@ export const ACCEPTABLE_USE_DOC: LegalDocumentMeta = {
           " — buyers, partner firms, and visitors.",
         ),
         callout(
-          "Draft AUP with PLACEHOLDER operator details (",
+          "Draft AUP for ",
           c.operatorName,
-          "). Not solicitor-reviewed legal advice — obtain a lawyer’s review before commercial reliance.",
+          ". Operator details are env-configurable. Not solicitor-reviewed legal advice — obtain a lawyer’s review before commercial reliance.",
         ),
       ],
     },

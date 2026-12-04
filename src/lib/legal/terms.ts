@@ -48,7 +48,7 @@ export const TERMS_DOC: LegalDocumentMeta = {
           ").",
         ),
         callout(
-          "Draft only — not solicitor-reviewed legal advice. Replace PLACEHOLDER company details and obtain a lawyer’s review before commercial reliance.",
+          "Draft only — not solicitor-reviewed legal advice. Operator details come from LEGAL_ENTITY_NAME / LEGAL_ADDRESS / LEGAL_CONTACT_EMAIL (see .env.example). Obtain a lawyer’s review before commercial reliance.",
         ),
       ],
     },

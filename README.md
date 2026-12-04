@@ -122,6 +122,8 @@ See `.env.example` for the full list. On Vercel (Production + Preview):
 | `AUTH_RESEND_KEY` · `EMAIL_FROM` | Magic-link + notification email |
 | `PII_ENCRYPTION_KEY` · optional `PII_ENCRYPTION_KEY_PREVIOUS` | AES-256-GCM for lead name/email/phone/postcode (`openssl rand -base64 32`) |
 | `LEAD_NOTIFY_EMAIL` / `LEAD_TO_EMAIL` | Optional ops ping (attribution included; no partner PII) |
+| `LEGAL_ENTITY_NAME` · `LEGAL_ADDRESS` · `LEGAL_CONTACT_EMAIL` | Operator details on legal pages + footer (contact falls back to `LEAD_NOTIFY_EMAIL`) |
+| `LEGAL_COMPANY_NUMBER` | Optional company number once incorporated |
 | `STRIPE_SECRET_KEY` · `STRIPE_WEBHOOK_SECRET` · `STRIPE_PRICE_FIRM_ID` · `STRIPE_PRICE_SEAT_ID` | Firm plan + seats |
 | `FIRM_MONTHLY_GBP` · `SEAT_MONTHLY_GBP` | Placeholder display prices (default 79 / 29) |
 | `PARTNER_ADMIN_EMAILS` and/or `PARTNER_ADMIN_SECRET` | Ryan approve path for `/admin/firms` |

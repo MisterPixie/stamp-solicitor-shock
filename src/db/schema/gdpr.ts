@@ -2,7 +2,7 @@ import { pgTable, text, timestamp, index } from "drizzle-orm/pg-core";
 import { users } from "./auth";
 
 /**
- * DSAR / erasure audit log — buyers self-serve; partners email privacy@ for firm scope.
+ * DSAR / erasure audit log — buyers self-serve; partners email LEGAL_CONTACT_EMAIL for firm scope.
  * Erasure marks data for purge; billing/legal retention may delay hard delete.
  */
 export const dataSubjectRequests = pgTable(
