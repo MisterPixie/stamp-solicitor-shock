@@ -39,8 +39,8 @@ const panel = { width: 280, height: 120 };
   assert.equal(tip.left, INFO_TIP_PAD);
   assert.equal(tip.width, 280);
   assert.equal(tip.maxWidth, viewport.width - INFO_TIP_PAD * 2);
-  assert.equal(tip.maxHeight, viewport.height - INFO_TIP_PAD * 2);
   assert.equal(tip.top, 100 + 18 + INFO_TIP_GAP);
+  assert.equal(tip.maxHeight, viewport.height - INFO_TIP_PAD - tip.top);
 }
 
 {
@@ -91,15 +91,15 @@ const panel = { width: 280, height: 120 };
 }
 
 {
-  // Tall copy: panel is capped to viewport and kept within vertical padding.
+  // Tall copy: panel is capped so top + maxHeight stays in the viewport.
   const short = { width: 320, height: 568 };
   const tip = computeInfoTipPlacement(
     rect(40, 200, 18, 18),
     { width: 280, height: 900 },
     short,
   );
-  assert.equal(tip.maxHeight, short.height - INFO_TIP_PAD * 2);
   assert.ok(tip.top >= INFO_TIP_PAD);
+  assert.equal(tip.maxHeight, short.height - INFO_TIP_PAD - tip.top);
   assert.ok(tip.top + tip.maxHeight <= short.height - INFO_TIP_PAD + 0.5);
 }
 
@@ -113,7 +113,19 @@ const panel = { width: 280, height: 120 };
   );
   assert.equal(tip.placement, "above");
   assert.ok(tip.top >= INFO_TIP_PAD);
-  assert.ok(tip.top + Math.min(400, tip.maxHeight) <= short.height - INFO_TIP_PAD + 0.5);
+  assert.ok(tip.top + tip.maxHeight <= short.height - INFO_TIP_PAD + 0.5);
+}
+
+{
+  // Mid-viewport tip: maxHeight shrinks with top (cannot spill past bottom).
+  const tip = computeInfoTipPlacement(
+    rect(40, 100, 18, 18),
+    { width: 280, height: 80 },
+    { width: 320, height: 568 },
+  );
+  assert.equal(tip.placement, "below");
+  assert.equal(tip.maxHeight, 568 - INFO_TIP_PAD - tip.top);
+  assert.ok(tip.top + tip.maxHeight <= 568 - INFO_TIP_PAD + 0.5);
 }
 
 console.log("infoTip placement tests passed");
