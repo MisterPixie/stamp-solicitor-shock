@@ -30,6 +30,7 @@ export type LeadPayload = {
 /**
  * Partner / affiliate route — IDs and destinations come only from env.
  * Never hardcode partner IDs in source.
+ * Marketplace browse is the primary partner path; these routes remain for ops tooling.
  */
 export type PartnerRoute = {
   id: string;
@@ -47,6 +48,7 @@ export type PartnerRoute = {
 };
 
 export type LeadDeliveryVia =
+  | "marketplace"
   | "resend"
   | "formspree"
   | "partner-webhook"
@@ -59,5 +61,6 @@ export type LeadStoreResult =
       via: LeadDeliveryVia | LeadDeliveryVia[];
       partnerIds?: string[];
       fallback?: boolean;
+      leadId?: string;
     }
   | { ok: false; error: string; status?: number };

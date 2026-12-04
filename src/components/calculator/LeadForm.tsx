@@ -82,15 +82,12 @@ export function LeadForm({
   if (status === "success") {
     return (
       <div className="lead-success" role="status">
-        <p className="lead-success-title">We’ll be in touch</p>
+        <p className="lead-success-title">Listed anonymously</p>
         <p className="lead-success-copy">
-          Thanks {name.split(" ")[0] || ""}. Someone will follow up about a{" "}
-          {interest === "broker"
-            ? "broker"
-            : interest === "conveyancer"
-              ? "conveyancer"
-              : "conveyancer or broker"}{" "}
-          quote for {postcode}.
+          Thanks {name.split(" ")[0] || ""}. Your {postcode} deal is in the
+          marketplace without your contact details. Check{" "}
+          <a href="/login?callbackUrl=/inbox">your inbox</a> (magic link) when
+          firms request contact — approve or decline each one.
         </p>
         <p className="lead-success-note">{COPY.leadFcaDisclosure}</p>
       </div>
@@ -230,7 +227,7 @@ export function LeadForm({
 
       <div className="cta-actions">
         <button type="submit" className="btn primary" disabled={pending}>
-          {pending ? "Sending…" : "Request a quote"}
+          {pending ? "Submitting…" : "List my deal anonymously"}
         </button>
       </div>
 

@@ -49,13 +49,13 @@ export const COPY = {
     "Staircasing conveyancing is often lighter than a full purchase, but still not free.",
   cta: "Want real quotes, not averages?",
   leadIntro:
-    "Request a conveyancer or broker quote. We’ll pass your details (and optional deal summary) to a matching partner when one is configured for your source — otherwise to our team. This is an introduction only, not a formal instruction.",
+    "List your deal anonymously. Partner firms can request contact — you approve each firm in your inbox before they see your email or phone.",
   leadConsent:
-    "I’m happy to be contacted about a quote. I understand this isn’t legal, tax, or mortgage advice, and that a partner (or our team) may email or call me.",
+    "I’m happy for partner firms to request my contact details. I understand this isn’t legal, tax, or mortgage advice.",
   leadFcaDisclosure:
-    "We introduce you to conveyancers or mortgage brokers. We do not give mortgage advice or arrange mortgages. Mortgage advice is regulated by the Financial Conduct Authority (FCA) and can only be given by an authorised firm. Submitting this form does not create a solicitor–client or broker relationship. If a partner pays a referral fee for an introduction, we’ll disclose that when we know of the arrangement.",
+    "We introduce you to conveyancers or mortgage brokers. We do not give mortgage advice or arrange mortgages. Mortgage advice is regulated by the Financial Conduct Authority (FCA) and can only be given by an authorised firm. Submitting this form does not create a solicitor–client or broker relationship. Your email and phone stay private until you approve a firm. If a partner pays a referral fee for an introduction, we’ll disclose that when we know of the arrangement.",
   leadDisclaimer:
-    "Estimates only — not tax or legal advice. Don’t share passwords or payment card details here. Partners may contact you by email or phone about a quote.",
+    "Estimates only — not tax or legal advice. Don’t share passwords or payment card details here. Contact details stay private until you approve a firm.",
   footer:
     "Estimates only, not tax or legal advice. Rates change; confirm with your solicitor.",
 } as const;
