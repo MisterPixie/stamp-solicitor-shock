@@ -14,7 +14,7 @@ import {
   projectStaircasingToFull,
   sharePrice,
 } from "@/lib/tax";
-import { COPY, DEFAULTS } from "@/lib/defaults";
+import { DEFAULTS } from "@/lib/defaults";
 import {
   buildPackNotes,
   PACK_DEFAULTS,
@@ -116,8 +116,6 @@ export default function Calculator() {
   const [showProjection, setShowProjection] = useState(true);
   const [stepSize, setStepSize] = useState<number>(DEFAULTS.stairStepSize);
 
-  const [leadName, setLeadName] = useState("");
-  const [leadEmail, setLeadEmail] = useState("");
   const [copied, setCopied] = useState(false);
   const [linkCopied, setLinkCopied] = useState(false);
 
@@ -534,14 +532,6 @@ export default function Calculator() {
     packNotes.lines,
   ]);
 
-  const mailto = `mailto:?subject=${encodeURIComponent(
-    isStair
-      ? "Stamp + Solicitor Shock staircasing estimate"
-      : "Stamp + Solicitor Shock estimate",
-  )}&body=${encodeURIComponent(
-    `${leadName ? `From: ${leadName}\n` : ""}${leadEmail ? `Email: ${leadEmail}\n\n` : ""}${summaryText}\n\nShare: ${shareUrl}\n\n${COPY.cta}`,
-  )}`;
-
   async function copySummary() {
     try {
       await navigator.clipboard.writeText(summaryText);
@@ -811,11 +801,8 @@ export default function Calculator() {
           />
 
           <SummaryCta
-            mailto={mailto}
-            leadName={leadName}
-            setLeadName={setLeadName}
-            leadEmail={leadEmail}
-            setLeadEmail={setLeadEmail}
+            summaryText={summaryText}
+            shareUrl={shareUrl}
             copied={copied}
             onCopy={copySummary}
           />

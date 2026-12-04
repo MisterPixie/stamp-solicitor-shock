@@ -47,7 +47,13 @@ export const COPY = {
     "Landlord / HA admin fee for the staircasing paperwork — check your lease.",
   stairSolicitor:
     "Staircasing conveyancing is often lighter than a full purchase, but still not free.",
-  cta: "Want real quotes, not averages? Send this summary to a conveyancer or broker.",
+  cta: "Want real quotes, not averages?",
+  leadIntro:
+    "Request a conveyancer or broker quote. We’ll pass your details (and optional deal summary) to a partner — not a formal instruction.",
+  leadConsent:
+    "I’m happy to be contacted about a quote. I understand this isn’t legal, tax, or mortgage advice.",
+  leadDisclaimer:
+    "Estimates only. Submitting doesn’t create a solicitor–client or broker relationship. Partners may contact you by email or phone. Don’t share passwords or payment card details here.",
   footer:
     "Estimates only, not tax or legal advice. Rates change; confirm with your solicitor.",
 } as const;

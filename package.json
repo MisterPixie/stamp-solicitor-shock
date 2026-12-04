@@ -10,12 +10,14 @@
     "test:tax": "npx tsx src/lib/tax.test.ts",
     "test:scenario": "npx tsx src/lib/scenario/encode.test.ts",
     "test:infotip": "npx tsx src/components/calculator/infoTip/placement.test.ts",
-    "test": "npm run test:tax && npm run test:scenario && npm run test:infotip"
+    "test:leads": "npx tsx src/lib/leads/validate.test.ts",
+    "test": "npm run test:tax && npm run test:scenario && npm run test:infotip && npm run test:leads"
   },
   "dependencies": {
     "next": "16.5.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "resend": "^6.41.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
