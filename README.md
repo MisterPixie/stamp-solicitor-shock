@@ -86,6 +86,18 @@ npm install
 npm run dev
 ```
 
+### Demo marketplace UI (no Neon / Auth / Stripe)
+
+Sample-data previews so you can see the marketplace without env vars:
+
+| Path | What you see |
+| --- | --- |
+| `/` | Calculator + anonymised lead CTA |
+| `/demo/inbox` | Buyer contact-request inbox (approve / decline) |
+| `/demo/partner` | Partner anonymised leads + seats billing strip |
+
+`noindex` on the demo routes. Actions that hit APIs will fail until real env is wired.
+
 ## Lead marketplace (env)
 
 See `.env.example` for the full list. On Vercel (Production + Preview):
