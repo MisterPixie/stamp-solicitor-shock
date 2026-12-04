@@ -23,3 +23,9 @@ export {
   ERASURE_SCHEDULE_DAYS,
   erasureNotesSummary,
 } from "./retention";
+export {
+  purgeScheduledLeadPii,
+  PURGED_PII_PLACEHOLDER,
+  isPurgedLeadContact,
+  type PurgeRunResult,
+} from "./purge";

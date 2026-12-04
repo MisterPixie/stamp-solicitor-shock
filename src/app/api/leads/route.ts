@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { parseLeadBody, storeLead } from "@/lib/leads";
+import { limitLeadList, rateLimitHeaders } from "@/lib/rate-limit";
 
 export async function POST(request: Request) {
   let raw: unknown;
@@ -16,6 +17,17 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true });
     }
     return NextResponse.json({ error: parsed.error }, { status: 400 });
+  }
+
+  const limited = await limitLeadList({
+    request,
+    email: parsed.lead.email,
+  });
+  if (!limited.ok) {
+    return NextResponse.json(
+      { error: limited.error },
+      { status: limited.status, headers: rateLimitHeaders(limited) },
+    );
   }
 
   const result = await storeLead(parsed.lead);

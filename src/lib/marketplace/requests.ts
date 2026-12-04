@@ -11,6 +11,7 @@ import {
   sendBuyerContactRequestNotice,
   sendPartnerApprovalNotice,
 } from "@/lib/email/notify";
+import { limitContactRequest } from "@/lib/rate-limit";
 
 export async function requestContact(opts: {
   userId: string;
@@ -29,7 +30,7 @@ export async function requestContact(opts: {
     .where(eq(leads.id, opts.leadId))
     .limit(1);
 
-  if (!lead || lead.status !== "open") {
+  if (!lead || lead.status !== "open" || lead.deletionStatus !== "none") {
     return { ok: false as const, error: "Lead not available.", status: 404 };
   }
 
@@ -50,6 +51,16 @@ export async function requestContact(opts: {
       requestId: existing[0].id,
       status: existing[0].status,
       already: true,
+    };
+  }
+
+  const limited = await limitContactRequest({ firmId: firmGate.firm.id });
+  if (!limited.ok) {
+    return {
+      ok: false as const,
+      error: limited.error,
+      status: limited.status,
+      retryAfterSeconds: limited.retryAfterSeconds,
     };
   }
 

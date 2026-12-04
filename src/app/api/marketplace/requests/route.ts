@@ -26,9 +26,18 @@ export async function POST(request: Request) {
   });
 
   if (!result.ok) {
+    const retryAfter =
+      "retryAfterSeconds" in result && typeof result.retryAfterSeconds === "number"
+        ? result.retryAfterSeconds
+        : undefined;
     return NextResponse.json(
       { error: result.error },
-      { status: result.status ?? 400 },
+      {
+        status: result.status ?? 400,
+        headers: retryAfter
+          ? { "Retry-After": String(retryAfter) }
+          : undefined,
+      },
     );
   }
 

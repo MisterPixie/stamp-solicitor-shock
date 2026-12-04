@@ -29,6 +29,13 @@
       "when": 1796420000000,
       "tag": "0003_firm_verification",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796430000000,
+      "tag": "0004_purge_rate_limits",
+      "breakpoints": true
     }
   ]
 }
