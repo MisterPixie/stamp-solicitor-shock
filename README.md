@@ -4,6 +4,12 @@ UK home-buying **day-one cash** calculator: stamp / land tax + solicitor stack +
 
 Built with **Next.js (App Router)** · Deployed on **Vercel** · Design patterns from **Mobbin** production apps (Starling fee stack, ANZ Plus results hero, Zillow payment calculator, Nutmeg forms, Lloyds serif/sans trust, Wise totals, Monzo segmented choices, Origin helper copy).
 
+## Code layout (SOLID-ish)
+
+- `src/lib/tax/` — tax domain: types, rates, regimes, purchase estimate, staircasing (barrel: `@/lib/tax`)
+- `src/components/calculator/` — UI: inputs, buying/staircasing forms, results, summary helpers; thin shell in `Calculator.tsx`
+- `src/components/Calculator.tsx` — public re-export for the page
+
 ## Features
 
 - Purchase price / market value, nation (England & NI / Scotland / Wales), buyer type, deposit %
