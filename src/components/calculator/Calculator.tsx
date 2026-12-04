@@ -616,9 +616,19 @@ export default function Calculator() {
         </p>
         <p className="hero-guide">
           New here?{" "}
-          <Link href="/uk-stamp-duty-buying-costs">
-            Read the UK stamp duty &amp; buying costs guide
-          </Link>
+          {isStair ? (
+            <Link href="/uk-staircasing-costs">
+              Read the staircasing costs guide
+            </Link>
+          ) : isShared ? (
+            <Link href="/uk-shared-ownership-stamp-duty-costs">
+              Read the shared ownership stamp duty guide
+            </Link>
+          ) : (
+            <Link href="/uk-stamp-duty-buying-costs">
+              Read the UK stamp duty &amp; buying costs guide
+            </Link>
+          )}
         </p>
       </header>
 

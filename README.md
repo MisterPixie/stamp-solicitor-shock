@@ -106,6 +106,16 @@ Attribution is captured from the URL (`utm_source`, `utm_medium`, `utm_campaign`
 
 Locally, with no delivery env set, submissions log to the server console (`dev-log`).
 
+## SEO guides
+
+| Path | Calculator deep link |
+| --- | --- |
+| [`/uk-stamp-duty-buying-costs`](https://stamp-solicitor-shock.vercel.app/uk-stamp-duty-buying-costs) | Home calculator |
+| [`/uk-shared-ownership-stamp-duty-costs`](https://stamp-solicitor-shock.vercel.app/uk-shared-ownership-stamp-duty-costs) | Shared-ownership buying mode (`?s=` payload) |
+| [`/uk-staircasing-costs`](https://stamp-solicitor-shock.vercel.app/uk-staircasing-costs) | Staircasing mode (`?s=` payload) |
+
+Sitemap: [`/sitemap.xml`](https://stamp-solicitor-shock.vercel.app/sitemap.xml)
+
 ## Deploy
 
 Push to GitHub and link the repo on Vercel (Next.js auto-detected), or `vercel --prod`.
